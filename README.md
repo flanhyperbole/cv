@@ -1,8 +1,8 @@
-# Developer CV — morph scroll site
+# Developer CV — scroll transition site
 
-A static single-page developer CV. A fixed Three.js (react-three-fiber) sculpture floats
-behind the content and **morphs** as you scroll between sections — the scroll itself is the
-navigation.
+A static single-page developer CV. A fixed WebGL layer renders **full-bleed image
+backplanes** that crossfade between sections as you scroll — the scroll itself is the
+navigation. A faint accent-scrim keeps the UI legible over any artwork.
 
 ## Stack
 
@@ -14,15 +14,15 @@ navigation.
 ## Structure
 
 ```
+public/images/               ← section background artwork (edit/replace freely)
 src/
-├── content/site.ts        ← ALL CV content lives here. Edit this, push, done.
-├── theme.ts               ← per-section morph targets (colors, distortion params)
-├── store/scroll.ts        ← DOM scroll → shared 3D state
-├── three/                 ← Sculpture (morph shader), Particles, Scene, scroll wiring
-└── components/
-    ├── Section.tsx        ← shell that sets the per-section accent
-    ├── sections/          ← Hero · Skills · Experience · Contact
-    └── SectionNav.tsx     ← dot nav + page readout + progress bar
+├── content/site.ts          ← ALL CV content lives here. Edit this, push, done.
+├── theme.ts                 ← per-section backdrop image, accent colours + tint
+├── store/scroll.ts          ← DOM scroll → shared 3D state
+└── three/
+    ├── Scene.tsx            ← planes + camera rig + bloom
+    └── BackgroundPlane.tsx  ← cover-fit full-screen image plane per section
+src/components/              ← Hero · Skills · Experience · Contact, dot nav, readout
 ```
 
 ## Updating content (the only workflow you need)
@@ -30,6 +30,13 @@ src/
 1. Edit `src/content/site.ts` (name, skills, experience, contact links).
 2. Commit and push to `main`.
 3. GitHub Actions rebuilds and deploys — no server, no admin.
+
+## Changing the background artwork
+
+1. Drop an image into `public/images/`.
+2. In `src/theme.ts`, set that section's `image` (and optionally `tint` — how strongly
+   the section accent colour nudges the photo). Backdrops are cover-fitted edge-to-edge
+   with their native aspect ratio preserved.
 
 ## Local development
 
@@ -53,15 +60,8 @@ The repository must be public (or your account on a paid GitHub plan).
 `vite.config.ts` uses a relative `base: './'`, so the build works from any subpath
 (`user.github.io/cv/`) with no further configuration.
 
-## Customising the morph
-
-Each section in `src/theme.ts` defines a target: accent color, emissive, distortion
-`mode` (`spike | flow | crystal | scatter`) and `amplitude`/`frequency`/`speed`. The
-sculpture continuously lerps toward the target of the section you're nearest. Tune the
-numbers there, or add a fifth entry (plus a matching section component) to grow the CV.
-
 ## Accessibility & fallbacks
 
-- `prefers-reduced-motion`: the animation freezes; sections still shift colour.
+- `prefers-reduced-motion`: crossfade stays; Ken Burns drift and camera parallax freeze.
 - WebGL unavailable/crashes: a static gradient background renders, content stays usable.
 - Semantic HTML, labelled nav, keyboard-scrollable content.

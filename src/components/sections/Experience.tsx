@@ -13,7 +13,6 @@ export function Experience() {
       <ol className="timeline">
         {resume.experience.map((job) => (
           <li key={`${job.role}-${job.company}`} className="timeline-item">
-            <span className="timeline-marker" aria-hidden="true" />
             <div className="panel timeline-card">
               <header className="timeline-head">
                 <div>

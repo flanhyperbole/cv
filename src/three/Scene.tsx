@@ -1,58 +1,72 @@
 import { useFrame } from '@react-three/fiber'
+import { useTexture } from '@react-three/drei'
 import { EffectComposer, Bloom } from '@react-three/postprocessing'
-import { useRef } from 'react'
+import { Suspense, useRef } from 'react'
 import * as THREE from 'three'
-import { display as scrollDisplay } from '../store/scroll'
-import { currentTheme } from './blend'
-import { Particles } from './Particles'
-import { Sculpture } from './Sculpture'
+import { SECTIONS } from '../theme'
+import { display as scrollDisplay, updateScrollDisplay } from '../store/scroll'
+import { BackgroundPlane } from './BackgroundPlane'
 
-function CameraRig() {
-  const lookAt = useRef(new THREE.Vector3(0, 0, 0))
-  useFrame((state, delta) => {
-    const dt = Math.min(delta, 0.05)
-    const { camera, pointer } = state
-    camera.position.x = THREE.MathUtils.damp(camera.position.x, pointer.x * 0.4, 3, dt)
-    camera.position.y = THREE.MathUtils.damp(camera.position.y, pointer.y * 0.25, 3, dt)
-    camera.position.z = THREE.MathUtils.damp(camera.position.z, 5 - scrollDisplay.value * 0.5, 2, dt)
-    camera.lookAt(lookAt.current)
+function ScrollDriver() {
+  useFrame((_, delta) => {
+    updateScrollDisplay(Math.min(delta, 0.05))
   })
   return null
 }
 
-function AccentLight() {
-  const ref = useRef<THREE.PointLight>(null)
-  useFrame((_, delta) => {
+function CameraRig() {
+  const lookAt = useRef(new THREE.Vector3(0, 0, 0))
+
+  useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05)
-    const theme = currentTheme()
-    if (ref.current) {
-      ref.current.color.lerp(theme.color, 1 - Math.exp(-dt * 4))
-      ref.current.intensity = 1.2 + scrollDisplay.kick * 1.5
-    }
+    const { camera, pointer } = state
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, pointer.x * 0.3, 3, dt)
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, pointer.y * 0.2, 3, dt)
+    camera.position.z = THREE.MathUtils.damp(
+      camera.position.z,
+      5 - scrollDisplay.value * 0.5,
+      2,
+      dt,
+    )
+    camera.lookAt(lookAt.current)
   })
-  return <pointLight ref={ref} position={[-3, 2, 3]} intensity={1.2} color="#38e1ff" />
+
+  return null
+}
+
+function Backdrop() {
+  const textures = useTexture(SECTIONS.map((s) => s.image)) as THREE.Texture[]
+
+  return (
+    <>
+      {SECTIONS.map((section, index) => (
+        <BackgroundPlane
+          key={section.id}
+          index={index}
+          theme={section}
+          texture={textures[index]}
+        />
+      ))}
+    </>
+  )
 }
 
 export function Scene() {
   return (
     <>
-      <ambientLight intensity={0.35} />
-      <directionalLight position={[4, 6, 5]} intensity={1.1} />
-      <directionalLight position={[-4, -3, -4]} intensity={0.5} color="#88a0ff" />
-      <pointLight position={[3, 2, 3]} intensity={0.8} />
-      <AccentLight />
-
-      <Sculpture />
-      <Particles />
+      <ScrollDriver />
+      <Suspense fallback={null}>
+        <Backdrop />
+      </Suspense>
       <CameraRig />
 
       <EffectComposer multisampling={0}>
         <Bloom
-          intensity={1.0}
-          luminanceThreshold={0.15}
+          intensity={0.7}
+          luminanceThreshold={0.65}
           luminanceSmoothing={0.9}
           mipmapBlur
-          radius={0.75}
+          radius={0.6}
         />
       </EffectComposer>
     </>

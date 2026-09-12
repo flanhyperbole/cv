@@ -1,14 +1,16 @@
-export type MorphMode = 'spike' | 'flow' | 'crystal' | 'scatter'
-
 export interface SectionTheme {
   id: string
   label: string
   accent: string
   emissive: string
-  mode: MorphMode
-  amplitude: number
-  frequency: number
-  speed: number
+  /** Public image used as this section's full-background plane. */
+  image: string
+  /** 0..1 — how strongly the plane's colour is pulled toward the section accent. */
+  tint: number
+  /** 0..1 — where the image is pinned vertically: 0 centred, 1 top edge = viewport top. */
+  alignTop?: number
+  /** Keep the image composition horizontally centred (no left/right drift). */
+  centerX?: boolean
 }
 
 export interface Skill {

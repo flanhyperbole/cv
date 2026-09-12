@@ -1,4 +1,6 @@
-import type { MorphMode, SectionTheme } from './types'
+import type { SectionTheme } from './types'
+
+const img = (name: string) => `${import.meta.env.BASE_URL}images/${name}`
 
 export const SECTIONS: SectionTheme[] = [
   {
@@ -6,48 +8,36 @@ export const SECTIONS: SectionTheme[] = [
     label: 'Intro',
     accent: '#38e1ff',
     emissive: '#0aa6d6',
-    mode: 'spike',
-    amplitude: 0.9,
-    frequency: 2.4,
-    speed: 0.55,
+    image: img('minksplat.jpg'),
+    tint: 0.12,
   },
   {
     id: 'skills',
     label: 'Skills',
     accent: '#a78bfa',
     emissive: '#7c3aed',
-    mode: 'crystal',
-    amplitude: 0.7,
-    frequency: 4.2,
-    speed: 0.85,
+    image: img('minkpurple.jpg'),
+    tint: 0.18,
+    alignTop: 0.5,
   },
   {
     id: 'experience',
     label: 'Experience',
     accent: '#fbbf24',
     emissive: '#d97706',
-    mode: 'flow',
-    amplitude: 0.5,
-    frequency: 1.7,
-    speed: 0.45,
+    image: img('fb-square.jpg'),
+    tint: 0.14,
+    alignTop: 1,
+    centerX: true,
   },
   {
     id: 'contact',
     label: 'Contact',
     accent: '#fb7185',
     emissive: '#e11d48',
-    mode: 'scatter',
-    amplitude: 0.6,
-    frequency: 2.8,
-    speed: 0.8,
+    image: img('img-landscape.jpeg'),
+    tint: 0.14,
   },
 ]
 
 export const SECTION_IDS = SECTIONS.map((s) => s.id)
-
-export const MODE_INDEX: Record<MorphMode, number> = {
-  spike: 0,
-  flow: 1,
-  crystal: 2,
-  scatter: 3,
-}

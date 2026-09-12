@@ -77,7 +77,7 @@ export const resume: Resume = {
     },
   ],
   contact: [
-    { label: 'Email', href: 'mailto:mr.hyperbole@gmail.com', value: 'mr.hyperbole@gmail.com' },
+    { label: 'Email', href: 'mailto:mr.hyperbole@gmail.com', value: 'mr.hyperbole<at>gmail.com' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/alex-johnson-9a9b88155/', value: 'in/alexjohnson' },
     { label: 'Phone', href: '', value: '022 044 7459' },
   ],
