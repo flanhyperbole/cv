@@ -64,4 +64,4 @@ The repository must be public (or your account on a paid GitHub plan).
 
 - `prefers-reduced-motion`: crossfade stays; Ken Burns drift and camera parallax freeze.
 - WebGL unavailable/crashes: a static gradient background renders, content stays usable.
-- Semantic HTML, labelled nav, keyboard-scrollable content.
+- Semantic HTML, labelled nav, keyboard-scrollable content
