@@ -1,8 +1,10 @@
 # Developer CV — scroll transition site
 
 A static single-page developer CV. A fixed WebGL layer renders **full-bleed image
-backplanes** that crossfade between sections as you scroll — the scroll itself is the
-navigation. A faint accent-scrim keeps the UI legible over any artwork.
+backplanes** that tile-flip between sections as you scroll — each background splits
+into a grid of tiles that rotate away piece-by-piece to reveal the next, and the
+scroll itself is the navigation (sections snap cleanly into view, so the flip always
+completes before you stop). A faint accent-scrim keeps the UI legible over any artwork.
 
 ## Stack
 
@@ -62,6 +64,6 @@ The repository must be public (or your account on a paid GitHub plan).
 
 ## Accessibility & fallbacks
 
-- `prefers-reduced-motion`: crossfade stays; Ken Burns drift and camera parallax freeze.
+- `prefers-reduced-motion`: crossfade transition stays; tile flips, Ken Burns drift and camera parallax freeze.
 - WebGL unavailable/crashes: a static gradient background renders, content stays usable.
 - Semantic HTML, labelled nav, keyboard-scrollable content
