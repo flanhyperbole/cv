@@ -48,6 +48,25 @@
   - *Verification*: `npm run build`, `npm run lint`, screenshots inspected.
   - *Commit*: `feat(M3): verify editions and document review workflow`
 
+- [x] **M4: First revision pass — brutalist + cubism**
+  - [x] M4.1: Shared eased page snapping (`--p` per-page ease-in-out + snap tween + arrow-key navigation) in `useSpatialScroll`
+  - [x] M4.2: Brutalist skills bay photo pair replaced by a scroll-drawn orthogonal skill network diagram
+  - [x] M4.3: Cubism snap scrolling, one colour-chopped/cut/scaled source image per section, staggered reversed choreography, four diagrammatic background line systems
+  - *Verification*: `npm run typecheck`, `npm run lint`, `npm run build`, headless Chromium screenshots at desktop snap points.
+  - *Commit*: `revise(M4): snap pages, brutalist network diagram, cubist single-image facets and reversed choreography`
+
+- [x] **M5: No-context design review → cubism revision**
+  - [x] M5.1: Two independent no-context reviewers critique `brutalist` and `cubism` (critique only, no shared history)
+  - [x] M5.2: Cubism — layout-geometry snap targets, self-contained hero, word-boundary name fragments, rebalanced skills, figurative Experience shards, quieter linework, contact typography/numbering, staggered reversal
+  - *Verification*: desktop screenshots at all four snap landings + typecheck/lint.
+  - *Commit*: `revise(M5): cubism snap landings, name legibility, balanced skills, figurative shards and quieter diagrams`
+
+- [x] **M6: No-context design review → brutalist revision**
+  - [x] M6.1: Responsive snap mode (`axis: 'x'` desktop, `'sections'` mobile), layout-geometry proximity variables
+  - [x] M6.2: Additive cross-domain network relations, fitting hub labels, readable aspect ratio, opaque cards, darkened small orange text, clickable unified datum nav, experience pacing, decorative collision cleanup
+  - *Verification*: desktop + mobile (390×844) screenshots at snap landings + typecheck/lint/build.
+  - *Commit*: `revise(M6): brutalist snap alignment, additive network relations, contrast and experience pacing`
+
 ## 3. Parallelization Strategy
 
 - `[PARALLEL-CANDIDATE]` M2.1–M2.5 are independent React + CSS modules. Contract shared before launch: `resume` from `src/content/site.ts`, `useSpatialScroll` hook, `icons.tsx`, `img()` helper from `src/versions/shared/assets.ts`, and `.edition-root` wrapper class. No edition may edit shared files or other editions.
