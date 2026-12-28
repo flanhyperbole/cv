@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { resume } from '../../content/site'
 import { IMAGES } from '../shared/assets'
 import { EngIcon, type EngIconName } from '../shared/icons'
@@ -23,7 +23,7 @@ const NET_ICONS: EngIconName[] = ['brackets', 'layers', 'database']
 function netPath(spine: number, sy: number, ty: number): string {
   const ch = Math.min(14, Math.max(4, Math.abs(ty - sy) / 2))
   const dir = ty >= sy ? 1 : -1
-  return `M230 ${sy} H${spine - ch} L${spine} ${sy + ch * dir} V${ty - ch * dir} L${spine + ch} ${ty} H900`
+  return `M270 ${sy} H${spine - ch} L${spine} ${sy + ch * dir} V${ty - ch * dir} L${spine + ch} ${ty} H900`
 }
 
 function NetworkDiagram() {
@@ -32,14 +32,21 @@ function NetworkDiagram() {
   )
   const hubY = [40, 160, 280]
   const nodeY = flatSkills.map((_, i) => 12 + i * 31)
-  const spines = [360, 470, 580]
+  const spines = [380, 490, 600]
+  // Cross-domain relations: shared / adjacent capabilities across categories.
+  const relations: [number, number][] = [
+    [0, 10], // Python → Python
+    [1, 7], // SQL → PostgreSQL
+    [2, 5], // Javascript → React
+    [2, 6], // Javascript → Vue
+  ]
 
   return (
     <div className="ed-network">
       <svg
         className="ed-network-svg"
-        viewBox="0 0 1200 360"
-        preserveAspectRatio="none"
+        viewBox="0 0 1260 360"
+        preserveAspectRatio="xMidYMid meet"
         role="img"
         aria-label={`${resume.name} skill network`}
       >
@@ -48,9 +55,9 @@ function NetworkDiagram() {
             <line key={`v-${i}`} x1={i * 100} y1="0" x2={i * 100} y2="360" />
           ))}
           {Array.from({ length: 5 }, (_, i) => (
-            <line key={`h-${i}`} x1="0" y1={i * 90} x2="1200" y2={i * 90} />
+            <line key={`h-${i}`} x1="0" y1={i * 90} x2="1260" y2={i * 90} />
           ))}
-          <line x1="230" y1="0" x2="230" y2="360" className="ed-net-datum" />
+          <line x1="270" y1="0" x2="270" y2="360" className="ed-net-datum" />
           <line x1="900" y1="0" x2="900" y2="360" className="ed-net-datum" />
         </g>
 
@@ -64,12 +71,6 @@ function NetworkDiagram() {
               style={{ '--delay': (0.06 + (i % 5) * 0.08).toFixed(2) } as CSSProperties}
             />
           ))}
-          <path
-            className="ed-net-cross"
-            d={`M900 ${nodeY[0] + 17} H980 V${nodeY[nodeY.length - 1] + 17} H900`}
-            pathLength="100"
-            style={{ '--delay': '0.42' } as CSSProperties}
-          />
         </g>
 
         <g className="ed-net-junctions" aria-hidden="true">
@@ -87,7 +88,7 @@ function NetworkDiagram() {
             className="ed-net-hub"
             style={{ '--delay': (0.02 + gi * 0.08).toFixed(2) } as CSSProperties}
           >
-            <rect x="30" y={hubY[gi]} width="200" height="52" />
+            <rect x="30" y={hubY[gi]} width="240" height="52" />
             <EngIcon name={NET_ICONS[gi] ?? 'layers'} size={26} strokeWidth={1.6} x={44} y={hubY[gi] + 13} />
             <text x="80" y={hubY[gi] + 32}>{group.category}</text>
           </g>
@@ -99,13 +100,13 @@ function NetworkDiagram() {
             className="ed-net-node"
             style={{ '--delay': (0.14 + (i % 6) * 0.07).toFixed(2) } as CSSProperties}
           >
-            <rect x="900" y={nodeY[i]} width="270" height="34" />
+            <rect x="900" y={nodeY[i]} width="250" height="34" />
             <text x="914" y={nodeY[i] + 22}>{skill.name}</text>
             {LEVEL_CELLS.map((cell) => (
               <rect
                 key={cell}
                 className={cell <= (skill.level ?? 0) ? 'ed-net-pip is-on' : 'ed-net-pip'}
-                x={1070 + cell * 18}
+                x={1055 + cell * 18}
                 y={nodeY[i] + 12}
                 width="12"
                 height="10"
@@ -113,6 +114,18 @@ function NetworkDiagram() {
             ))}
           </g>
         ))}
+
+        {/* Cross-domain links rendered after nodes so they stay visible */}
+        <g className="ed-net-relations" aria-hidden="true">
+          {relations.map(([a, b], i) => (
+            <path
+              key={`rel-${i}`}
+              d={`M1150 ${nodeY[a] + 17} H${1185 + i * 12} V${nodeY[b] + 17} H1150`}
+              pathLength="100"
+              style={{ '--delay': (0.42 + i * 0.06).toFixed(2) } as CSSProperties}
+            />
+          ))}
+        </g>
       </svg>
     </div>
   )
@@ -137,7 +150,39 @@ function LevelBar({ level }: { level?: 1 | 2 | 3 | 4 | 5 }) {
 }
 
 export default function Edition() {
-  const ref = useSpatialScroll({ snapPages: 4, snapDuration: 720 })
+  const [stacked, setStacked] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 899px)').matches : false,
+  )
+  const [active, setActive] = useState(0)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 899px)')
+    const onChange = () => setStacked(mq.matches)
+    const onScroll = () => {
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+      const p = window.scrollY / max
+      const next = Math.min(3, Math.max(0, Math.round(p * 3)))
+      setActive((prev) => (prev === next ? prev : next))
+    }
+    mq.addEventListener('change', onChange)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+    return () => {
+      mq.removeEventListener('change', onChange)
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [])
+
+  const ref = useSpatialScroll(
+    stacked
+      ? { snapPages: 'sections', axis: 'y', snapDuration: 560 }
+      : { snapPages: 4, axis: 'x', snapDuration: 560 },
+  )
+
+  const jumpTo = (index: number) => {
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+    window.scrollTo({ top: (max * index) / 3, behavior: 'smooth' })
+  }
 
   return (
     <div className="edition-root edition-brutalist" ref={ref}>
@@ -343,14 +388,21 @@ export default function Edition() {
             </section>
           </div>
 
-          <div className="ed-datum" aria-hidden="true">
-            <div className="ed-datum-top">
-              <span>01</span>
-              <span>02</span>
-              <span>03</span>
-              <span>04</span>
-            </div>
-            <div className="ed-datum-rail">
+          <div className="ed-datum">
+            <nav className="ed-datum-top" aria-label="Bay navigation">
+              {['01', '02', '03', '04'].map((label, i) => (
+                <button
+                  key={label}
+                  type="button"
+                  className={i === active ? 'ed-datum-num is-active' : 'ed-datum-num'}
+                  aria-current={i === active ? 'step' : undefined}
+                  onClick={() => jumpTo(i)}
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
+            <div className="ed-datum-rail" aria-hidden="true">
               <div className="ed-datum-ticks" />
               <div className="ed-datum-fill" />
               <div className="ed-datum-cursor" />

@@ -6,6 +6,7 @@
   --concrete-deep: #d9d5cb;
   --ink: #121212;
   --orange: #ff3b1f;
+  --orange-ink: #c92d14;
   --hair: rgba(18, 18, 18, 0.24);
   --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
   --display: 'Arial Black', 'Helvetica Neue', Helvetica, 'Liberation Sans', system-ui, sans-serif;
@@ -93,7 +94,7 @@
   content: '';
   position: absolute;
   z-index: 3;
-  top: 34px;
+  top: 44px;
   right: 3.5vw;
   width: calc(16vw * (1 - var(--p, 0) * 0.35));
   height: 12px;
@@ -381,8 +382,8 @@
   display: inline-block;
   margin: 0;
   padding: 3px 7px;
-  background: var(--orange);
-  color: var(--concrete);
+  background: var(--orange-ink);
+  color: #fff;
   font-family: var(--mono);
   font-size: 0.7rem;
   font-weight: 700;
@@ -459,7 +460,7 @@
   --draw: clamp(0, calc((var(--near, 0) - 0.04) * 1.35), 1);
   flex: 1 1 auto;
   min-height: 24svh;
-  margin-top: 2svh;
+  margin: 2svh 0 14px;
   border: 2px solid var(--ink);
   background: var(--concrete-deep);
   overflow: hidden;
@@ -503,13 +504,14 @@
   stroke: var(--orange);
 }
 
-.edition-brutalist .ed-net-cross {
+.edition-brutalist .ed-net-relations path {
+  --gate: clamp(0, calc((var(--draw) - var(--delay, 0)) * 2.4), 1);
   fill: none;
-  stroke: var(--orange);
-  stroke-width: 1.2;
-  stroke-dasharray: 6 6;
+  stroke: var(--orange-ink);
+  stroke-width: 1.4;
+  stroke-dasharray: 6 4;
   stroke-dashoffset: calc(100 * (1 - var(--gate)));
-  opacity: calc(var(--gate) * 0.75);
+  opacity: calc(var(--gate) * 0.85);
 }
 
 .edition-brutalist .ed-net-junctions rect {
@@ -536,8 +538,8 @@
 }
 
 .edition-brutalist .ed-net-hub text {
-  font-size: 16px;
-  letter-spacing: 0.04em;
+  font-size: 15px;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
 }
 
@@ -558,8 +560,8 @@
 }
 
 .edition-brutalist .ed-net-pip.is-on {
-  fill: var(--orange);
-  stroke: var(--orange);
+  fill: var(--orange-ink);
+  stroke: var(--orange-ink);
 }
 
 .edition-brutalist .ed-skill-group {
@@ -567,7 +569,7 @@
   flex-direction: column;
   padding: 1.4svh 1.4vw;
   border-right: 2px solid var(--ink);
-  background: rgba(231, 228, 220, 0.74);
+  background: var(--concrete);
 }
 
 .edition-brutalist .ed-skill-group:last-child {
@@ -586,8 +588,8 @@
 .edition-brutalist .ed-index-mark {
   flex: 0 0 auto;
   padding: 3px 6px;
-  background: var(--orange);
-  color: var(--concrete);
+  background: var(--orange-ink);
+  color: #fff;
   font-family: var(--mono);
   font-size: 0.72rem;
   font-weight: 700;
@@ -661,7 +663,7 @@
   font-family: var(--mono);
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--orange);
+  color: var(--orange-ink);
 }
 
 /* ---------- bay 03 / experience ---------- */
@@ -694,9 +696,10 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 1.6svh 1.4vw;
+  justify-content: flex-start;
+  padding: 1.6svh 1.4vw 6svh;
   border-right: 2px solid var(--ink);
-  background: rgba(231, 228, 220, 0.78);
+  background: var(--concrete);
   overflow: hidden;
 }
 
@@ -721,9 +724,9 @@
 
 .edition-brutalist .ed-job-stamp {
   position: absolute;
-  top: 7svh;
-  right: 1vw;
-  opacity: 0.16;
+  bottom: 1.4svh;
+  right: 1.4vw;
+  opacity: 0.2;
   pointer-events: none;
 }
 
@@ -744,7 +747,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--orange);
+  color: var(--orange-ink);
 }
 
 .edition-brutalist .ed-job-summary {
@@ -760,17 +763,17 @@
 .edition-brutalist .ed-job-highlights {
   display: flex;
   flex-direction: column;
-  gap: 0.7svh;
-  margin: 0;
-  padding: 0;
+  gap: 1.1svh;
+  margin: auto 0 0;
+  padding: 2svh 0 0;
   list-style: none;
 }
 
 .edition-brutalist .ed-job-highlights li {
   position: relative;
-  padding-left: 16px;
-  font-size: clamp(0.78rem, 0.9vw, 0.94rem);
-  line-height: 1.35;
+  padding-left: 18px;
+  font-size: clamp(0.86rem, 1vw, 1.02rem);
+  line-height: 1.5;
 }
 
 .edition-brutalist .ed-job-highlights li::before {
@@ -795,7 +798,7 @@
   position: absolute;
   z-index: 3;
   left: 0;
-  bottom: 5%;
+  bottom: 2%;
   margin: 0;
   font-family: var(--display);
   font-size: clamp(3.5rem, min(13.5vw, 20svh), 15rem);
@@ -831,6 +834,7 @@
   gap: 16px;
   padding: 1.5svh 0;
   border-bottom: 1px solid var(--ink);
+  background: var(--concrete);
 }
 
 .edition-brutalist .ed-contact-label {
@@ -896,17 +900,28 @@
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.18em;
+  pointer-events: auto;
 }
 
-.edition-brutalist .ed-datum-top::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 25%;
-  height: 3px;
+.edition-brutalist .ed-datum-num {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgba(231, 228, 220, 0.5);
+  font: inherit;
+  letter-spacing: inherit;
+  padding: 6px 8px;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.edition-brutalist .ed-datum-num:hover {
+  color: #fff;
+}
+
+.edition-brutalist .ed-datum-num.is-active {
+  color: var(--ink);
   background: var(--orange);
-  transform: translate3d(calc(var(--p, 0) * 300%), 0, 0);
 }
 
 .edition-brutalist .ed-datum-rail {
@@ -981,7 +996,10 @@
   .edition-brutalist .ed-datum,
   .edition-brutalist .ed-ghost-numeral,
   .edition-brutalist .ed-rebar--v,
-  .edition-brutalist .ed-rebar--h {
+  .edition-brutalist .ed-rebar--h,
+  .edition-brutalist .ed-bay::after,
+  .edition-brutalist .ed-hero-axis,
+  .edition-brutalist .ed-job-stamp {
     display: none;
   }
 
@@ -1051,6 +1069,11 @@
 
   .edition-brutalist .ed-network {
     min-height: 34svh;
+    overflow-x: auto;
+  }
+
+  .edition-brutalist .ed-network-svg {
+    min-width: 760px;
   }
 
   .edition-brutalist .ed-contact-stage {

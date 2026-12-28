@@ -66,7 +66,6 @@ export function useSpatialScroll(options: SpatialScrollOptions = {}) {
 
     const snapTargets = (): number[] => {
       const max = maxScroll()
-      const vh = window.innerHeight || 1
       const count = typeof snapPages === 'number' ? snapPages : sections.length
       if (count <= 1) return [0]
       if (typeof snapPages === 'number') {
@@ -80,7 +79,7 @@ export function useSpatialScroll(options: SpatialScrollOptions = {}) {
         // and first cards are never chopped off at a snap landing.
         const stageTop = stage
           ? top + (el.offsetHeight - stage.offsetHeight) / 2 - 48
-          : top + (el.offsetHeight - vh) / 2
+          : top - 16
         return Math.min(max, Math.max(0, stageTop))
       })
       // Guarantee distinct, monotonically increasing landings even for short sections.
@@ -212,8 +211,10 @@ export function useSpatialScroll(options: SpatialScrollOptions = {}) {
       if (!snapPages) return
       const tag = (event.target as HTMLElement | null)?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
-      const forward = event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === ' '
-      const backward = event.key === 'ArrowUp' || event.key === 'PageUp'
+      const forward =
+        event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === ' ' || event.key === 'ArrowRight'
+      const backward =
+        event.key === 'ArrowUp' || event.key === 'PageUp' || event.key === 'ArrowLeft'
       if (!forward && !backward) return
       event.preventDefault()
       const targets = snapTargets()
