@@ -14,6 +14,9 @@
   --teal: #2e6e73;
   --hair: rgba(31, 42, 68, 0.45);
   --p: 0;
+  --rev: 0;
+  /* 1 at the opening section → -1 at the last: reverses rotations & growth/decay */
+  --dir: calc(1 - 2 * var(--rev, 0));
   --font-display: Georgia, 'Times New Roman', 'Iowan Old Style', serif;
   --font-sans: 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
@@ -106,9 +109,9 @@
   transform-style: preserve-3d;
   transform-origin: 50% calc(var(--p, 0) * (100% - 100svh) + 50svh);
   transform:
-    rotateY(calc(var(--p, 0) * 34deg - 17deg))
-    rotateX(calc(var(--p, 0) * -10deg + 5deg))
-    translateZ(calc(var(--p, 0) * 50px - 25px));
+    rotateY(calc((var(--p, 0) * 34deg - 17deg) * var(--dir)))
+    rotateX(calc((var(--p, 0) * -10deg + 5deg) * var(--dir)))
+    translateZ(calc((var(--p, 0) * 50px - 25px) * var(--dir)));
   will-change: transform;
 }
 
@@ -121,10 +124,10 @@
   padding: 7svh 2vw;
   transform-style: preserve-3d;
   transform:
-    translateZ(calc(var(--near, 0) * 100px - 120px))
-    rotateY(calc((1 - var(--near, 0)) * -9deg + var(--tilt) * 1.6deg))
-    rotateX(calc((1 - var(--near, 0)) * 4.5deg))
-    rotateZ(calc((1 - var(--near, 0)) * -1.2deg));
+    translateZ(calc(var(--near, 0) * 100px * var(--dir) - 120px))
+    rotateY(calc(((1 - var(--near, 0)) * -9deg + var(--tilt) * 1.6deg) * var(--dir)))
+    rotateX(calc((1 - var(--near, 0)) * 4.5deg * var(--dir)))
+    rotateZ(calc((1 - var(--near, 0)) * -1.2deg * var(--dir)));
 }
 
 .edition-cubism .ed-experience {
@@ -152,10 +155,10 @@
   position: absolute;
   transform-style: preserve-3d;
   transform:
-    translateZ(calc(var(--z) + var(--near, 0) * 34px))
-    rotateY(calc(var(--ry) + (1 - var(--near, 0)) * var(--swing)))
-    rotateX(calc(var(--rx) + (1 - var(--near, 0)) * -1deg))
-    rotateZ(calc(var(--rz) + (1 - var(--near, 0)) * 0.45deg));
+    translateZ(calc(var(--z) + var(--near, 0) * 34px * var(--dir)))
+    rotateY(calc((var(--ry) + (1 - var(--near, 0)) * var(--swing)) * var(--dir)))
+    rotateX(calc((var(--rx) + (1 - var(--near, 0)) * -1deg) * var(--dir)))
+    rotateZ(calc((var(--rz) + (1 - var(--near, 0)) * 0.45deg) * var(--dir)));
 }
 
 .edition-cubism .ed-ground {
@@ -190,11 +193,22 @@
 }
 
 .edition-cubism .ed-shard-clip {
+  position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
   clip-path: var(--cut);
   background: var(--ink);
+}
+
+.edition-cubism .ed-shard-clip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--chop-tint, transparent);
+  opacity: var(--chop-op, 0);
+  mix-blend-mode: multiply;
+  pointer-events: none;
 }
 
 .edition-cubism .ed-shard-clip img {
@@ -203,6 +217,39 @@
   height: 100%;
   object-fit: cover;
   filter: contrast(1.06) saturate(0.88);
+}
+
+/* Colour-chopped facets of one source picture per section */
+.edition-cubism .ed-chop--ochre {
+  --chop-tint: #c9963f;
+  --chop-op: 0.55;
+}
+.edition-cubism .ed-chop--ochre img {
+  filter: sepia(0.65) hue-rotate(-12deg) saturate(1.6) contrast(1.12);
+}
+
+.edition-cubism .ed-chop--terra {
+  --chop-tint: #c4552d;
+  --chop-op: 0.62;
+}
+.edition-cubism .ed-chop--terra img {
+  filter: sepia(0.8) hue-rotate(-32deg) saturate(2.1) contrast(1.18);
+}
+
+.edition-cubism .ed-chop--ink {
+  --chop-tint: #1f2a44;
+  --chop-op: 0.52;
+}
+.edition-cubism .ed-chop--ink img {
+  filter: grayscale(1) contrast(1.35) brightness(0.9);
+}
+
+.edition-cubism .ed-chop--cyan {
+  --chop-tint: #2e6e73;
+  --chop-op: 0.5;
+}
+.edition-cubism .ed-chop--cyan img {
+  filter: grayscale(0.7) sepia(0.9) hue-rotate(135deg) saturate(2) contrast(1.1);
 }
 
 .edition-cubism .ed-cut-a { --cut: polygon(3% 0, 94% 7%, 100% 66%, 72% 100%, 0 90%, 0 18%); }
@@ -473,7 +520,9 @@
 
 /* ── II · Skills ──────────────────────────────────────────────────────────── */
 .edition-cubism .ed-shard--e { top: 5%; right: 2%; width: 38%; height: 54%; }
+.edition-cubism .ed-shard--e img { object-position: 38% 26%; transform: scale(1.28) rotate(-4deg); }
 .edition-cubism .ed-shard--f { bottom: 2%; left: -2%; width: 36%; height: 48%; }
+.edition-cubism .ed-shard--f img { object-position: 62% 48%; transform: scale(1.55) rotate(6deg); }
 
 .edition-cubism .ed-skill-cards {
   position: relative;
@@ -564,7 +613,9 @@
 
 /* ── III · Experience ─────────────────────────────────────────────────────── */
 .edition-cubism .ed-shard--g { top: 4%; left: 2%; width: 36%; height: 52%; }
+.edition-cubism .ed-shard--g img { object-position: 48% 38%; transform: scale(1.3) rotate(-3deg); }
 .edition-cubism .ed-shard--h { bottom: 2%; right: 0; width: 38%; height: 50%; }
+.edition-cubism .ed-shard--h img { object-position: 58% 62%; transform: scale(1.65) rotate(5deg); }
 
 .edition-cubism .ed-exp-cards {
   position: relative;
@@ -642,7 +693,9 @@
 
 /* ── IV · Contact & footer ────────────────────────────────────────────────── */
 .edition-cubism .ed-shard--i { top: 5%; right: 3%; width: 36%; height: 56%; }
+.edition-cubism .ed-shard--i img { object-position: 48% 28%; transform: scale(1.25) rotate(-5deg); }
 .edition-cubism .ed-shard--j { bottom: 4%; left: 0; width: 34%; height: 46%; }
+.edition-cubism .ed-shard--j img { object-position: 46% 70%; transform: scale(1.5) rotate(4deg); }
 
 .edition-cubism .ed-contact-cards {
   position: relative;

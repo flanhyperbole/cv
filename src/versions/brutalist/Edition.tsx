@@ -17,6 +17,110 @@ const TRUSSES: EngIconName[][] = [
 const GROUP_ICONS: EngIconName[] = ['brackets', 'layers', 'server']
 const JOB_ICONS: EngIconName[] = ['workflow', 'diff', 'pipeline']
 const LEVEL_CELLS = [1, 2, 3, 4, 5]
+const NET_ICONS: EngIconName[] = ['brackets', 'layers', 'database']
+
+/** Orthogonal conduit routing for a hub → skill node connection. */
+function netPath(spine: number, sy: number, ty: number): string {
+  const ch = Math.min(14, Math.max(4, Math.abs(ty - sy) / 2))
+  const dir = ty >= sy ? 1 : -1
+  return `M230 ${sy} H${spine - ch} L${spine} ${sy + ch * dir} V${ty - ch * dir} L${spine + ch} ${ty} H900`
+}
+
+function NetworkDiagram() {
+  const flatSkills = resume.skills.flatMap((group, gi) =>
+    group.skills.map((skill) => ({ skill, gi })),
+  )
+  const hubY = [40, 160, 280]
+  const nodeY = flatSkills.map((_, i) => 12 + i * 31)
+  const spines = [360, 470, 580]
+
+  return (
+    <div className="ed-network">
+      <svg
+        className="ed-network-svg"
+        viewBox="0 0 1200 360"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label={`${resume.name} skill network`}
+      >
+        <g className="ed-net-grid" aria-hidden="true">
+          {Array.from({ length: 13 }, (_, i) => (
+            <line key={`v-${i}`} x1={i * 100} y1="0" x2={i * 100} y2="360" />
+          ))}
+          {Array.from({ length: 5 }, (_, i) => (
+            <line key={`h-${i}`} x1="0" y1={i * 90} x2="1200" y2={i * 90} />
+          ))}
+          <line x1="230" y1="0" x2="230" y2="360" className="ed-net-datum" />
+          <line x1="900" y1="0" x2="900" y2="360" className="ed-net-datum" />
+        </g>
+
+        <g className="ed-net-wires" aria-hidden="true">
+          {flatSkills.map(({ gi }, i) => (
+            <path
+              key={`${resume.skills[gi].category}-${i}`}
+              className={gi === 2 ? 'ed-net-wire ed-net-wire--accent' : 'ed-net-wire'}
+              d={netPath(spines[gi], hubY[gi] + 26, nodeY[i] + 17)}
+              pathLength="100"
+              style={{ '--delay': (0.06 + (i % 5) * 0.08).toFixed(2) } as CSSProperties}
+            />
+          ))}
+          <path
+            className="ed-net-cross"
+            d={`M900 ${nodeY[0] + 17} H980 V${nodeY[nodeY.length - 1] + 17} H900`}
+            pathLength="100"
+            style={{ '--delay': '0.42' } as CSSProperties}
+          />
+        </g>
+
+        <g className="ed-net-junctions" aria-hidden="true">
+          {spines.map((x, i) => (
+            <rect key={i} x={x - 4} y={hubY[i] + 22} width="8" height="8" />
+          ))}
+          {flatSkills.map((_, i) => (
+            <rect key={`j-${i}`} x="896" y={nodeY[i] + 13} width="8" height="8" />
+          ))}
+        </g>
+
+        {resume.skills.map((group, gi) => (
+          <g
+            key={group.category}
+            className="ed-net-hub"
+            style={{ '--delay': (0.02 + gi * 0.08).toFixed(2) } as CSSProperties}
+          >
+            <rect x="30" y={hubY[gi]} width="200" height="52" />
+            <EngIcon name={NET_ICONS[gi] ?? 'layers'} size={26} strokeWidth={1.6} x={44} y={hubY[gi] + 13} />
+            <text x="80" y={hubY[gi] + 32}>{group.category}</text>
+          </g>
+        ))}
+
+        {flatSkills.map(({ skill, gi }, i) => (
+          <g
+            key={`${groupKey(gi, i, skill.name)}-node`}
+            className="ed-net-node"
+            style={{ '--delay': (0.14 + (i % 6) * 0.07).toFixed(2) } as CSSProperties}
+          >
+            <rect x="900" y={nodeY[i]} width="270" height="34" />
+            <text x="914" y={nodeY[i] + 22}>{skill.name}</text>
+            {LEVEL_CELLS.map((cell) => (
+              <rect
+                key={cell}
+                className={cell <= (skill.level ?? 0) ? 'ed-net-pip is-on' : 'ed-net-pip'}
+                x={1070 + cell * 18}
+                y={nodeY[i] + 12}
+                width="12"
+                height="10"
+              />
+            ))}
+          </g>
+        ))}
+      </svg>
+    </div>
+  )
+}
+
+function groupKey(gi: number, si: number, name: string): string {
+  return `${gi}-${si}-${name}`
+}
 
 function bayStyle(index: number): CSSProperties {
   return { '--bay-index': index } as CSSProperties
@@ -33,7 +137,7 @@ function LevelBar({ level }: { level?: 1 | 2 | 3 | 4 | 5 }) {
 }
 
 export default function Edition() {
-  const ref = useSpatialScroll()
+  const ref = useSpatialScroll({ snapPages: 4, snapDuration: 720 })
 
   return (
     <div className="edition-root edition-brutalist" ref={ref}>
@@ -112,14 +216,6 @@ export default function Edition() {
 
                 <div className="ed-section-head">
                   <h2 className="ed-section-title">Skills</h2>
-                  <div className="ed-photo-pair">
-                    <div className="ed-photo-window ed-photo-window--tall">
-                      <img className="ed-photo" src={IMAGES.tealPortrait} alt="" />
-                    </div>
-                    <div className="ed-photo-window ed-photo-window--small">
-                      <img className="ed-photo" src={IMAGES.purplePortrait} alt="" />
-                    </div>
-                  </div>
                 </div>
 
                 <div className="ed-skills-grid">
@@ -142,6 +238,8 @@ export default function Edition() {
                     </article>
                   ))}
                 </div>
+
+                <NetworkDiagram />
               </div>
             </section>
 

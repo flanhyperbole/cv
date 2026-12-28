@@ -445,42 +445,121 @@
   text-transform: uppercase;
 }
 
-.edition-brutalist .ed-photo-pair {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  height: 15svh;
-}
-
-.edition-brutalist .ed-photo-window {
-  position: relative;
-  border: 2px solid var(--ink);
-  background: var(--concrete-deep);
-  overflow: hidden;
-}
-
-.edition-brutalist .ed-photo-window--tall {
-  width: 9vw;
-  height: 15svh;
-  clip-path: polygon(0 0, 100% 0, 100% 88%, 88% 100%, 0 100%);
-  transform: translate3d(calc(var(--p, 0) * 3vw), 0, 0);
-}
-
-.edition-brutalist .ed-photo-window--small {
-  width: 6vw;
-  height: 10svh;
-  clip-path: polygon(0 12%, 88% 0, 100% 100%, 0 100%);
-}
-
-/* ---------- bay 02 / skills ---------- */
+/* ---------- bay 02 / skills: conduit network diagram ---------- */
 
 .edition-brutalist .ed-skills-grid {
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 2svh;
   border: 2px solid var(--ink);
+}
+
+.edition-brutalist .ed-network {
+  --draw: clamp(0, calc((var(--near, 0) - 0.04) * 1.35), 1);
+  flex: 1 1 auto;
+  min-height: 24svh;
+  margin-top: 2svh;
+  border: 2px solid var(--ink);
+  background: var(--concrete-deep);
+  overflow: hidden;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.edition-brutalist .ed-network-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.edition-brutalist .ed-net-grid line {
+  stroke: var(--hair);
+  stroke-width: 1;
+}
+
+.edition-brutalist .ed-net-grid .ed-net-datum {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
+}
+
+.edition-brutalist .ed-net-wire,
+.edition-brutalist .ed-net-cross,
+.edition-brutalist .ed-net-hub,
+.edition-brutalist .ed-net-node {
+  --gate: clamp(0, calc((var(--draw) - var(--delay, 0)) * 2.4), 1);
+}
+
+.edition-brutalist .ed-net-wire {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 * (1 - var(--gate)));
+}
+
+.edition-brutalist .ed-net-wire--accent {
+  stroke: var(--orange);
+}
+
+.edition-brutalist .ed-net-cross {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 1.2;
+  stroke-dasharray: 6 6;
+  stroke-dashoffset: calc(100 * (1 - var(--gate)));
+  opacity: calc(var(--gate) * 0.75);
+}
+
+.edition-brutalist .ed-net-junctions rect {
+  fill: var(--orange);
+  opacity: calc(var(--draw) * var(--draw));
+}
+
+.edition-brutalist .ed-net-hub,
+.edition-brutalist .ed-net-node {
+  opacity: var(--gate);
+}
+
+.edition-brutalist .ed-net-hub rect {
+  fill: var(--concrete);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.edition-brutalist .ed-net-hub text,
+.edition-brutalist .ed-net-node text {
+  font-family: var(--mono);
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.edition-brutalist .ed-net-hub text {
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.edition-brutalist .ed-net-node rect {
+  fill: var(--concrete);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.edition-brutalist .ed-net-node text {
+  font-size: 15px;
+}
+
+.edition-brutalist .ed-net-pip {
+  fill: transparent;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.edition-brutalist .ed-net-pip.is-on {
+  fill: var(--orange);
+  stroke: var(--orange);
 }
 
 .edition-brutalist .ed-skill-group {
@@ -965,18 +1044,13 @@
     border-bottom: 0;
   }
 
-  .edition-brutalist .ed-photo-pair,
   .edition-brutalist .ed-photo-window--strip {
     height: 18svh;
     width: 100%;
   }
 
-  .edition-brutalist .ed-photo-window--tall {
-    width: 60%;
-  }
-
-  .edition-brutalist .ed-photo-window--small {
-    width: 36%;
+  .edition-brutalist .ed-network {
+    min-height: 34svh;
   }
 
   .edition-brutalist .ed-contact-stage {
@@ -1019,7 +1093,17 @@
   }
 }
 
+@media print {
+  .edition-brutalist .ed-network {
+    --draw: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .edition-brutalist .ed-network {
+    --draw: 1;
+  }
+
   .edition-brutalist .ed-rebar,
   .edition-brutalist .ed-truss,
   .edition-brutalist .ed-photo,
@@ -1027,7 +1111,6 @@
   .edition-brutalist .ed-hero-name-line--band,
   .edition-brutalist .ed-hero-slab,
   .edition-brutalist .ed-contact-slab,
-  .edition-brutalist .ed-photo-window--tall,
   .edition-brutalist .ed-bay::before {
     transform: none !important;
   }

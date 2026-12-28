@@ -1,9 +1,25 @@
 import { useEffect, useRef } from 'react'
 
+export interface SpatialScrollOptions {
+  /**
+   * Enable page snapping with a cubic ease-in-out tween.
+   * - `number`: N evenly spaced pages (horizontal corridor / sticky stage layouts)
+   * - `'sections'`: one snap target per `[data-space-section]` centre (flow layouts)
+   */
+  snapPages?: number | 'sections'
+  /** Tween duration in ms for snap transitions. */
+  snapDuration?: number
+}
+
+function easeInOut(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+}
+
 /**
- * Scroll → spatial CSS variables.
+ * Scroll → spatial CSS variables, plus optional eased page snapping.
  *
- * On the root:  --p (damped global progress 0..1), --p-raw
+ * On the root:  --p (damped, eased global progress 0..1), --p-raw,
+ *               --rev (0 at first page → 1 at last page, for reversed choreography)
  * On every [data-space-section]:
  *   --sp   local progress 0..1 as the section passes through the viewport
  *   --dist signed distance of the section centre from viewport centre, in vh
@@ -13,8 +29,10 @@ import { useEffect, useRef } from 'react'
  * no React re-render per frame, and every edition can map these numbers onto
  * whichever axis or projection it wants.
  */
-export function useSpatialScroll() {
+export function useSpatialScroll(options: SpatialScrollOptions = {}) {
   const ref = useRef<HTMLDivElement>(null)
+  const snapPages = options.snapPages
+  const snapDuration = options.snapDuration ?? 680
 
   useEffect(() => {
     const root = ref.current
@@ -30,16 +48,45 @@ export function useSpatialScroll() {
       sections = Array.from(root.querySelectorAll<HTMLElement>('[data-space-section]'))
     }
 
+    const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+
+    const snapTargets = (): number[] => {
+      const max = maxScroll()
+      const vh = window.innerHeight || 1
+      const count = typeof snapPages === 'number' ? snapPages : sections.length
+      if (count <= 1) return [0]
+      if (typeof snapPages === 'number') {
+        return Array.from({ length: count }, (_, i) => (max * i) / (count - 1))
+      }
+      return sections.map((el) => {
+        const rect = el.getBoundingClientRect()
+        const center = rect.top + window.scrollY + rect.height / 2
+        return Math.min(max, Math.max(0, center - vh / 2))
+      })
+    }
+
     const read = () => {
-      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-      targetP = Math.min(1, Math.max(0, window.scrollY / max))
-      root.style.setProperty('--p-raw', targetP.toFixed(4))
+      const max = maxScroll()
+      const raw = Math.min(1, Math.max(0, window.scrollY / max))
+      targetP = raw
+      root.style.setProperty('--p-raw', raw.toFixed(4))
     }
 
     const frame = () => {
-      const damp = reduce.matches ? 1 : 0.11
-      currentP += (targetP - currentP) * damp
+      // Ease in and out between adjacent pages so corridor/orbit motion has
+      // a deliberate accel/decel profile even before the snap tween settles.
+      const pages = typeof snapPages === 'number' ? snapPages : sections.length
+      let easedTarget = targetP
+      if (pages > 1) {
+        const seg = Math.min(pages - 1, Math.max(0, targetP * (pages - 1)))
+        const i = Math.min(pages - 2, Math.floor(seg))
+        easedTarget = (i + easeInOut(seg - i)) / (pages - 1)
+      }
+
+      const damp = reduce.matches ? 1 : 0.14
+      currentP += (easedTarget - currentP) * damp
       root.style.setProperty('--p', currentP.toFixed(4))
+      root.style.setProperty('--rev', currentP.toFixed(4))
 
       const vh = window.innerHeight || 1
       const mid = window.scrollY + vh / 2
@@ -59,28 +106,120 @@ export function useSpatialScroll() {
       raf = requestAnimationFrame(frame)
     }
 
-    measure()
-    read()
-    currentP = targetP
-    raf = requestAnimationFrame(frame)
+    // ── eased page snapping ──────────────────────────────────────────────────
+    let idleTimer = 0
+    let tweenRaf = 0
+    let tweening = false
+
+    const cancelTween = () => {
+      if (tweenRaf) cancelAnimationFrame(tweenRaf)
+      tweenRaf = 0
+      tweening = false
+    }
+
+    const tweenTo = (target: number) => {
+      cancelTween()
+      const start = window.scrollY
+      const delta = target - start
+      if (Math.abs(delta) < 2) return
+      if (reduce.matches) {
+        window.scrollTo(0, target)
+        read()
+        return
+      }
+      const t0 = performance.now()
+      tweening = true
+      const step = (now: number) => {
+        const u = Math.min(1, (now - t0) / snapDuration)
+        window.scrollTo(0, start + delta * easeInOut(u))
+        read()
+        if (u < 1) {
+          tweenRaf = requestAnimationFrame(step)
+        } else {
+          tweening = false
+          tweenRaf = 0
+        }
+      }
+      tweenRaf = requestAnimationFrame(step)
+    }
+
+    const snapNearest = () => {
+      if (!snapPages || reduce.matches || tweening) return
+      const targets = snapTargets()
+      const y = window.scrollY
+      let nearest = targets[0]
+      let best = Infinity
+      for (const t of targets) {
+        const d = Math.abs(t - y)
+        if (d < best) {
+          best = d
+          nearest = t
+        }
+      }
+      tweenTo(nearest)
+    }
+
+    const onScroll = () => {
+      if (tweening) return
+      read()
+      if (snapPages && !reduce.matches) {
+        window.clearTimeout(idleTimer)
+        idleTimer = window.setTimeout(snapNearest, 110)
+      }
+    }
+
+    const onUserInterrupt = () => {
+      cancelTween()
+      window.clearTimeout(idleTimer)
+    }
+
+    const onKey = (event: KeyboardEvent) => {
+      if (!snapPages) return
+      const tag = (event.target as HTMLElement | null)?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
+      const forward = event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === ' '
+      const backward = event.key === 'ArrowUp' || event.key === 'PageUp'
+      if (!forward && !backward) return
+      event.preventDefault()
+      const targets = snapTargets()
+      const y = window.scrollY
+      let index = targets.reduce((best, t, i) => (Math.abs(t - y) < Math.abs(targets[best] - y) ? i : best), 0)
+      index = Math.min(targets.length - 1, Math.max(0, index + (forward ? 1 : -1)))
+      tweenTo(targets[index])
+    }
 
     const onResize = () => {
       measure()
       read()
     }
 
+    measure()
+    read()
+    currentP = targetP
+    raf = requestAnimationFrame(frame)
+
     const ro = new ResizeObserver(measure)
     ro.observe(root)
-    window.addEventListener('scroll', read, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize)
+    if (snapPages) {
+      window.addEventListener('wheel', onUserInterrupt, { passive: true })
+      window.addEventListener('touchstart', onUserInterrupt, { passive: true })
+      window.addEventListener('keydown', onKey)
+    }
 
     return () => {
       cancelAnimationFrame(raf)
+      cancelTween()
+      window.clearTimeout(idleTimer)
       ro.disconnect()
-      window.removeEventListener('scroll', read)
+      window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
+      window.removeEventListener('wheel', onUserInterrupt)
+      window.removeEventListener('touchstart', onUserInterrupt)
+      window.removeEventListener('keydown', onKey)
     }
-  }, [])
+  }, [snapPages, snapDuration])
 
   return ref
 }
