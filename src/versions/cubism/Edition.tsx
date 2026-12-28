@@ -10,15 +10,7 @@ function plane(vars: Record<string, string | number>): CSSProperties {
   return vars as CSSProperties
 }
 
-const nameFragments = (() => {
-  const words = resume.name.trim().split(/\s+/)
-  return words.flatMap((word, wordIndex) => {
-    const cut = Math.ceil(word.length / 2)
-    const halves = [word.slice(0, cut), word.slice(cut)].filter(Boolean)
-    if (wordIndex < words.length - 1) halves[halves.length - 1] += ' '
-    return halves
-  })
-})()
+const nameFragments = resume.name.trim().split(/\s+/).map((word) => word.toUpperCase())
 
 const SKILL_ICONS: EngIconName[] = ['brackets', 'database', 'layers']
 const EXPERIENCE_ICONS: EngIconName[] = ['workflow', 'pipeline', 'merge']
@@ -365,8 +357,8 @@ export default function Edition() {
               <span className="ed-section-word">Experience</span>
             </h2>
 
-            <Shard id="g" cut="ed-cut-g" src={IMAGES.mudAction} chop="ochre" z="-90px" swing="7deg" ry="8deg" rz="7deg" />
-            <Shard id="h" cut="ed-cut-h" src={IMAGES.mudAction} chop="ink" z="-65px" swing="8deg" ry="-10deg" rz="-5deg" />
+            <Shard id="g" cut="ed-cut-g" src={IMAGES.purplePortrait} chop="ochre" z="-90px" swing="7deg" ry="8deg" rz="7deg" />
+            <Shard id="h" cut="ed-cut-h" src={IMAGES.purplePortrait} chop="ink" z="-65px" swing="8deg" ry="-10deg" rz="-5deg" />
 
             <div className="ed-plane ed-scaffold-plane ed-scaffold-plane--exp" style={plane({ '--z': '-15px', '--swing': '3deg' })} aria-hidden="true">
               <Diagram variant={2} className="ed-scaffold" />
@@ -431,7 +423,7 @@ export default function Edition() {
                 >
                   <div className={`ed-facet ed-facet--${ci === 1 ? 'ink' : 'parchment'} ed-cut-contact keep-together`}>
                     <div className="ed-facet-head">
-                      <span className="ed-num">0{ci + 8}</span>
+                      <span className="ed-num">{String(ci + 8).padStart(2, '0')}</span>
                       <EngIcon name={CONTACT_ICONS[ci % CONTACT_ICONS.length]} size={32} strokeWidth={1.1} aria-hidden="true" />
                     </div>
                     <p className="ed-contact-label">{entry.label}</p>

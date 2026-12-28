@@ -9,6 +9,8 @@ export interface SpatialScrollOptions {
   snapPages?: number | 'sections'
   /** Tween duration in ms for snap transitions. */
   snapDuration?: number
+  /** Axis used to measure each section's proximity to the viewport centre. */
+  axis?: 'x' | 'y'
 }
 
 function easeInOut(t: number): number {
@@ -32,7 +34,8 @@ function easeInOut(t: number): number {
 export function useSpatialScroll(options: SpatialScrollOptions = {}) {
   const ref = useRef<HTMLDivElement>(null)
   const snapPages = options.snapPages
-  const snapDuration = options.snapDuration ?? 680
+  const snapDuration = options.snapDuration ?? 640
+  const axis = options.axis ?? 'y'
 
   useEffect(() => {
     const root = ref.current
@@ -50,6 +53,17 @@ export function useSpatialScroll(options: SpatialScrollOptions = {}) {
 
     const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
 
+    /** Layout position unaffected by CSS 3D transforms on the section. */
+    const layoutTop = (el: HTMLElement): number => {
+      let top = 0
+      let node: HTMLElement | null = el
+      while (node) {
+        top += node.offsetTop
+        node = node.offsetParent as HTMLElement | null
+      }
+      return top
+    }
+
     const snapTargets = (): number[] => {
       const max = maxScroll()
       const vh = window.innerHeight || 1
@@ -58,11 +72,25 @@ export function useSpatialScroll(options: SpatialScrollOptions = {}) {
       if (typeof snapPages === 'number') {
         return Array.from({ length: count }, (_, i) => (max * i) / (count - 1))
       }
-      return sections.map((el) => {
-        const rect = el.getBoundingClientRect()
-        const center = rect.top + window.scrollY + rect.height / 2
-        return Math.min(max, Math.max(0, center - vh / 2))
+      const raw = sections.map((el) => {
+        const top = layoutTop(el)
+        const stage = el.querySelector<HTMLElement>('.ed-stage')
+        // Align the composed stage (which can exceed section height) with the
+        // viewport top rather than the geometric section centre, so headings
+        // and first cards are never chopped off at a snap landing.
+        const stageTop = stage
+          ? top + (el.offsetHeight - stage.offsetHeight) / 2 - 48
+          : top + (el.offsetHeight - vh) / 2
+        return Math.min(max, Math.max(0, stageTop))
       })
+      // Guarantee distinct, monotonically increasing landings even for short sections.
+      const minGap = 40
+      for (let i = 1; i < raw.length; i++) {
+        if (raw[i] <= raw[i - 1] + minGap) {
+          raw[i] = Math.min(max, raw[i - 1] + minGap)
+        }
+      }
+      return raw
     }
 
     const read = () => {
@@ -83,20 +111,27 @@ export function useSpatialScroll(options: SpatialScrollOptions = {}) {
         easedTarget = (i + easeInOut(seg - i)) / (pages - 1)
       }
 
-      const damp = reduce.matches ? 1 : 0.14
+      const damp = reduce.matches ? 1 : 0.2
       currentP += (easedTarget - currentP) * damp
       root.style.setProperty('--p', currentP.toFixed(4))
       root.style.setProperty('--rev', currentP.toFixed(4))
 
       const vh = window.innerHeight || 1
+      const vw = window.innerWidth || 1
       const mid = window.scrollY + vh / 2
 
       for (const el of sections) {
-        const rect = el.getBoundingClientRect()
-        const top = rect.top + window.scrollY
-        const center = top + rect.height / 2
-        const dist = (center - mid) / vh
-        const span = Math.max(1.2, rect.height / vh)
+        let dist: number
+        let span: number
+        if (axis === 'x') {
+          const rect = el.getBoundingClientRect()
+          dist = (rect.left + rect.width / 2 - vw / 2) / vw
+          span = Math.max(1.2, rect.width / vw)
+        } else {
+          const center = layoutTop(el) + el.offsetHeight / 2
+          dist = (center - mid) / vh
+          span = Math.max(1.2, el.offsetHeight / vh)
+        }
         const local = Math.min(1, Math.max(0, 0.5 + dist / span))
         el.style.setProperty('--sp', local.toFixed(4))
         el.style.setProperty('--dist', dist.toFixed(4))
@@ -219,7 +254,7 @@ export function useSpatialScroll(options: SpatialScrollOptions = {}) {
       window.removeEventListener('touchstart', onUserInterrupt)
       window.removeEventListener('keydown', onKey)
     }
-  }, [snapPages, snapDuration])
+  }, [snapPages, snapDuration, axis])
 
   return ref
 }

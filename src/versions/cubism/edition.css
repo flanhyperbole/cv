@@ -57,8 +57,8 @@
 
 .edition-cubism .ed-canvas-lines {
   background-image:
-    repeating-linear-gradient(34deg, transparent 0 116px, rgba(31, 42, 68, 0.11) 116px 117px),
-    repeating-linear-gradient(-38deg, transparent 0 162px, rgba(196, 85, 45, 0.12) 162px 163px);
+    repeating-linear-gradient(34deg, transparent 0 116px, rgba(31, 42, 68, 0.05) 116px 117px),
+    repeating-linear-gradient(-38deg, transparent 0 162px, rgba(196, 85, 45, 0.055) 162px 163px);
 }
 
 .edition-cubism .ed-canvas-block {
@@ -117,6 +117,8 @@
 
 .edition-cubism .ed-section {
   --tilt: calc(var(--idx, 0) - 1.5);
+  /* Stagger the reversal across sections so the middle never flattens uniformly. */
+  --dir-sec: clamp(-1, calc(1 - 2 * var(--rev, 0) + var(--tilt) * 0.45), 1);
   position: relative;
   min-height: 150svh;
   display: grid;
@@ -124,14 +126,22 @@
   padding: 7svh 2vw;
   transform-style: preserve-3d;
   transform:
-    translateZ(calc(var(--near, 0) * 100px * var(--dir) - 120px))
-    rotateY(calc(((1 - var(--near, 0)) * -9deg + var(--tilt) * 1.6deg) * var(--dir)))
-    rotateX(calc((1 - var(--near, 0)) * 4.5deg * var(--dir)))
-    rotateZ(calc((1 - var(--near, 0)) * -1.2deg * var(--dir)));
+    translateZ(calc(var(--near, 0) * 100px * var(--dir-sec) - 120px))
+    rotateY(calc(((1 - var(--near, 0)) * -9deg + var(--tilt) * 1.6deg) * var(--dir-sec)))
+    rotateX(calc((1 - var(--near, 0)) * 4.5deg * var(--dir-sec)))
+    rotateZ(calc((1 - var(--near, 0)) * -1.2deg * var(--dir-sec)));
+}
+
+.edition-cubism .ed-hero {
+  min-height: 100svh;
+}
+
+.edition-cubism .ed-hero-stage {
+  min-height: 94svh;
 }
 
 .edition-cubism .ed-experience {
-  min-height: 165svh;
+  min-height: 150svh;
 }
 
 .edition-cubism .ed-contact {
@@ -141,7 +151,7 @@
 .edition-cubism .ed-stage {
   position: relative;
   width: min(1220px, 94vw);
-  min-height: min(1060px, 130svh);
+  min-height: min(940px, 104svh);
   transform-style: preserve-3d;
 }
 
@@ -155,10 +165,10 @@
   position: absolute;
   transform-style: preserve-3d;
   transform:
-    translateZ(calc(var(--z) + var(--near, 0) * 34px * var(--dir)))
-    rotateY(calc((var(--ry) + (1 - var(--near, 0)) * var(--swing)) * var(--dir)))
-    rotateX(calc((var(--rx) + (1 - var(--near, 0)) * -1deg) * var(--dir)))
-    rotateZ(calc((var(--rz) + (1 - var(--near, 0)) * 0.45deg) * var(--dir)));
+    translateZ(calc(var(--z) + var(--near, 0) * 34px * var(--dir-sec, var(--dir))))
+    rotateY(calc((var(--ry) + (1 - var(--near, 0)) * var(--swing)) * var(--dir-sec, var(--dir))))
+    rotateX(calc((var(--rx) + (1 - var(--near, 0)) * -1deg) * var(--dir-sec, var(--dir))))
+    rotateZ(calc((var(--rz) + (1 - var(--near, 0)) * 0.45deg) * var(--dir-sec, var(--dir))));
 }
 
 .edition-cubism .ed-ground {
@@ -268,9 +278,13 @@
   inset: 0;
   z-index: 2;
   color: var(--ink);
-  opacity: clamp(0.12, calc(0.2 + var(--near, 0) * 0.44), 0.68);
+  opacity: clamp(0.1, calc(0.14 + var(--near, 0) * 0.2), 0.34);
   filter: blur(calc((1 - var(--near, 0)) * 1.4px));
   pointer-events: none;
+}
+
+.edition-cubism .ed-scaffold-plane--exp {
+  display: none;
 }
 
 .edition-cubism .ed-scaffold {
@@ -359,14 +373,15 @@
 
 .edition-cubism .ed-section-mark {
   position: absolute;
-  top: 3%;
+  top: -7%;
   left: 2%;
+  z-index: 6;
   display: flex;
   align-items: baseline;
   gap: 14px;
   margin: 0;
   color: var(--ink);
-  transform: translateZ(50px);
+  transform: translateZ(20px);
 }
 
 .edition-cubism .ed-section-word {
@@ -424,24 +439,20 @@
   padding: 0.04em 0.15em 0.1em;
   clip-path: polygon(0 6%, 94% 0, 100% 88%, 8% 100%);
   font-family: var(--font-display);
-  font-size: clamp(2.7rem, 7.6vw, 7.4rem);
+  font-size: clamp(2.7rem, 6vw, 6rem);
   font-weight: 900;
   line-height: 0.88;
   letter-spacing: -0.06em;
   white-space: pre;
 }
 
-.edition-cubism .ed-name-frag--0 { --shift: 0.08em; --rz: -6deg; }
+.edition-cubism .ed-name-frag--0 { --shift: 0.06em; --rz: -3.5deg; }
 .edition-cubism .ed-name-frag--0 .ed-name-cut { background: var(--parchment-hi); color: var(--ink); }
-.edition-cubism .ed-name-frag--1 { --shift: -0.05em; --rz: 3deg; margin-left: -0.04em; }
-.edition-cubism .ed-name-frag--1 .ed-name-cut { background: var(--ink); color: var(--parchment-hi); }
-.edition-cubism .ed-name-frag--2 { --shift: 0.12em; --rz: -4deg; margin-left: 0.06em; }
-.edition-cubism .ed-name-frag--2 .ed-name-cut { background: var(--terra); color: var(--parchment-hi); }
-.edition-cubism .ed-name-frag--3 { --shift: -0.03em; --rz: 5deg; margin-left: -0.05em; }
-.edition-cubism .ed-name-frag--3 .ed-name-cut { background: var(--ochre); color: var(--ink); }
+.edition-cubism .ed-name-frag--1 { --shift: -0.04em; --rz: 2.5deg; margin-left: 0.03em; }
+.edition-cubism .ed-name-frag--1 .ed-name-cut { background: var(--terra); color: var(--parchment-hi); }
 
 .edition-cubism .ed-identity-wrap {
-  top: 34%;
+  top: 26%;
   left: 4%;
   width: min(560px, 54%);
 }
@@ -521,7 +532,7 @@
 /* ── II · Skills ──────────────────────────────────────────────────────────── */
 .edition-cubism .ed-shard--e { top: 5%; right: 2%; width: 38%; height: 54%; }
 .edition-cubism .ed-shard--e img { object-position: 38% 26%; transform: scale(1.28) rotate(-4deg); }
-.edition-cubism .ed-shard--f { bottom: 2%; left: -2%; width: 36%; height: 48%; }
+.edition-cubism .ed-shard--f { bottom: 8%; left: -2%; width: 36%; height: 48%; }
 .edition-cubism .ed-shard--f img { object-position: 62% 48%; transform: scale(1.55) rotate(6deg); }
 
 .edition-cubism .ed-skill-cards {
@@ -530,7 +541,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(14px, 2.6vw, 34px);
   align-items: start;
-  margin-top: 16svh;
+  margin-top: 6svh;
   padding: 0 1%;
   transform-style: preserve-3d;
 }
@@ -539,8 +550,8 @@
   position: relative;
 }
 
-.edition-cubism .ed-skill-wrap--1 { margin-top: 9svh; }
-.edition-cubism .ed-skill-wrap--2 { margin-top: 3svh; }
+.edition-cubism .ed-skill-wrap--1 { margin-top: 4svh; }
+.edition-cubism .ed-skill-wrap--2 { margin-top: 2svh; }
 
 .edition-cubism .ed-category {
   margin: 0 0 18px;
@@ -621,18 +632,18 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 4svh;
-  margin-top: 14svh;
+  gap: 2.5svh;
+  margin-top: 8svh;
   transform-style: preserve-3d;
 }
 
 .edition-cubism .ed-exp-wrap {
   position: relative;
-  width: min(840px, 84%);
+  width: min(740px, 74%);
 }
 
-.edition-cubism .ed-exp-wrap--1 { align-self: flex-end; width: min(800px, 80%); }
-.edition-cubism .ed-exp-wrap--2 { align-self: flex-start; width: min(760px, 76%); }
+.edition-cubism .ed-exp-wrap--1 { align-self: flex-end; width: min(700px, 70%); }
+.edition-cubism .ed-exp-wrap--2 { align-self: flex-start; width: min(680px, 68%); }
 
 .edition-cubism .ed-period {
   font-size: 0.72rem;
@@ -703,7 +714,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(14px, 2.5vw, 30px);
   align-items: start;
-  margin-top: 16svh;
+  margin-top: 10svh;
   transform-style: preserve-3d;
 }
 
@@ -726,12 +737,14 @@
 .edition-cubism .ed-contact-value {
   display: inline-block;
   font-family: var(--font-display);
-  font-size: clamp(1.05rem, 1.7vw, 1.5rem);
+  font-size: clamp(1rem, 1.5vw, 1.32rem);
   font-weight: 900;
   line-height: 1.2;
   text-decoration: none;
+}
+
+.edition-cubism a.ed-contact-value {
   border-bottom: 2px solid var(--terra);
-  overflow-wrap: anywhere;
 }
 
 .edition-cubism a.ed-contact-value:hover,
