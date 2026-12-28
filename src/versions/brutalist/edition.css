@@ -1,0 +1,1038 @@
+/* 01 — MONOLITH / Brutalist architecture
+   Horizontal corridor of four structural bays. All rules scoped under .edition-brutalist. */
+
+.edition-brutalist {
+  --concrete: #e7e4dc;
+  --concrete-deep: #d9d5cb;
+  --ink: #121212;
+  --orange: #ff3b1f;
+  --hair: rgba(18, 18, 18, 0.24);
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  --display: 'Arial Black', 'Helvetica Neue', Helvetica, 'Liberation Sans', system-ui, sans-serif;
+  --body: 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', system-ui, sans-serif;
+
+  position: relative;
+  min-height: 100svh;
+  background: var(--concrete);
+  color: var(--ink);
+  font-family: var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.edition-brutalist .keep-together {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+}
+
+/* ---------- horizontal corridor ---------- */
+
+.edition-brutalist .ed-corridor {
+  position: relative;
+  height: 400svh;
+}
+
+.edition-brutalist .ed-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.edition-brutalist .ed-track {
+  display: flex;
+  width: 400vw;
+  height: 100%;
+  transform: translate3d(calc(var(--p, 0) * -300vw), 0, 0);
+  will-change: transform;
+}
+
+.edition-brutalist .ed-bay {
+  --delta: max(
+    calc((var(--bay-index, 0) / 3) - var(--p, 0)),
+    calc(var(--p, 0) - (var(--bay-index, 0) / 3))
+  );
+  --focus: clamp(0, calc(1 - var(--delta) * 3.6), 1);
+
+  position: relative;
+  flex: 0 0 100vw;
+  width: 100vw;
+  height: 100svh;
+  overflow: hidden;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  border-right: 2px solid var(--ink);
+  background-color: var(--concrete);
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(18, 18, 18, 0.11) 1.5px, transparent 2px),
+    repeating-linear-gradient(0deg, transparent 0 63px, var(--hair) 63px 64px),
+    repeating-linear-gradient(90deg, transparent 0 63px, var(--hair) 63px 64px),
+    repeating-linear-gradient(0deg, transparent 0 255px, rgba(18, 18, 18, 0.38) 255px 257px),
+    repeating-linear-gradient(90deg, transparent 0 255px, rgba(18, 18, 18, 0.38) 255px 257px);
+  background-size:
+    256px 256px,
+    64px 64px,
+    64px 64px,
+    256px 256px,
+    256px 256px;
+}
+
+.edition-brutalist .ed-bay::before {
+  content: '';
+  position: absolute;
+  z-index: 4;
+  top: 34px;
+  left: 0;
+  width: 6px;
+  height: calc(22svh * var(--focus, 1));
+  background: var(--orange);
+  pointer-events: none;
+}
+
+.edition-brutalist .ed-bay::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  top: 34px;
+  right: 3.5vw;
+  width: calc(16vw * (1 - var(--p, 0) * 0.35));
+  height: 12px;
+  border-top: 1px solid var(--ink);
+  border-left: 1px solid var(--ink);
+  border-right: 1px solid var(--ink);
+  pointer-events: none;
+}
+
+/* ---------- structural background layers ---------- */
+
+.edition-brutalist .ed-bay-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.edition-brutalist .ed-ghost-numeral {
+  position: absolute;
+  top: 50%;
+  left: -3vw;
+  font-family: var(--display);
+  font-size: min(48vw, 68svh);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.09em;
+  color: rgba(18, 18, 18, 0.055);
+  white-space: nowrap;
+  transform: translate3d(calc(var(--p, 0) * 16vw), -50%, 0) rotate(calc(var(--p, 0) * 90deg));
+  transform-origin: 50% 50%;
+}
+
+.edition-brutalist .ed-rebar {
+  position: absolute;
+  pointer-events: none;
+}
+
+.edition-brutalist .ed-rebar--h {
+  left: 0;
+  right: 0;
+  top: 46%;
+  height: 46px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--hair);
+  background-image: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 44px);
+  background-size: auto 20px;
+  background-position: 0 12px;
+  background-repeat: repeat-x;
+  transform: translate3d(calc(var(--p, 0) * -18vw), 0, 0) scaleX(calc(1 - var(--p, 0) * 0.14));
+  transform-origin: 50% 50%;
+}
+
+.edition-brutalist .ed-rebar--h.ed-rebar--low {
+  top: auto;
+  bottom: 18%;
+}
+
+.edition-brutalist .ed-rebar--v {
+  top: 0;
+  bottom: 0;
+  left: 62%;
+  width: 28px;
+  border-left: 2px solid var(--ink);
+  background-image: repeating-linear-gradient(0deg, var(--ink) 0 2px, transparent 2px 48px);
+  background-size: 20px auto;
+  background-position: 4px 0;
+  background-repeat: repeat-y;
+  transform: translate3d(calc(var(--p, 0) * -8vw), 0, 0) scaleY(calc(1 - var(--p, 0) * 0.1));
+  transform-origin: 50% 50%;
+}
+
+.edition-brutalist .ed-rebar--v.ed-rebar--left {
+  left: 4%;
+}
+
+.edition-brutalist .ed-truss {
+  position: absolute;
+  top: 6svh;
+  right: 1.5vw;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  opacity: 0.15;
+  transform: translate3d(calc(var(--p, 0) * -12vw), calc(var(--p, 0) * -4svh), 0);
+}
+
+.edition-brutalist .ed-truss--right {
+  top: 12svh;
+  right: -1vw;
+}
+
+.edition-brutalist .ed-truss--low {
+  top: auto;
+  bottom: 6svh;
+  right: 2vw;
+  flex-direction: row;
+  gap: 44px;
+}
+
+.edition-brutalist .ed-truss-icon {
+  display: block;
+  color: var(--ink);
+}
+
+/* ---------- bay content frame ---------- */
+
+.edition-brutalist .ed-bay-content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 34px 3.5vw 28px;
+  transform: scale(calc(0.97 + var(--focus, 1) * 0.03));
+  opacity: calc(0.76 + var(--focus, 1) * 0.24);
+  transform-origin: 50% 50%;
+}
+
+.edition-brutalist .ed-beam--top {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 34px;
+  border-bottom: 2px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.edition-brutalist .ed-beam--top span:first-child {
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  margin-left: -3.5vw;
+  background: var(--orange);
+  color: var(--concrete);
+}
+
+/* ---------- image treatment: ink on concrete ---------- */
+
+.edition-brutalist .ed-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.3);
+  mix-blend-mode: multiply;
+}
+
+.edition-brutalist .ed-slab-code {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 2;
+  padding: 3px 7px;
+  border: 1px solid var(--ink);
+  background: var(--concrete);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+/* ---------- bay 01 / elevation ---------- */
+
+.edition-brutalist .ed-hero-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.edition-brutalist .ed-hero-slab {
+  position: absolute;
+  top: 4%;
+  right: 2%;
+  width: 37%;
+  height: 84%;
+  border: 2px solid var(--ink);
+  background: var(--concrete-deep);
+  clip-path: polygon(0 0, 100% 0, 100% 86%, 86% 100%, 0 100%);
+  overflow: hidden;
+  transform: translate3d(calc(var(--p, 0) * 6vw), 0, 0);
+}
+
+.edition-brutalist .ed-hero-slab::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14%;
+  height: 14%;
+  background: var(--orange);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.edition-brutalist .ed-photo--splat {
+  filter: grayscale(1) contrast(1.38);
+}
+
+.edition-brutalist .ed-hero-axis {
+  position: absolute;
+  top: 4%;
+  left: 61%;
+  width: 5px;
+  height: 18svh;
+  background: var(--orange);
+  transform: rotate(calc(var(--p, 0) * 90deg));
+  transform-origin: 50% 50%;
+}
+
+.edition-brutalist .ed-hero-name {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  bottom: 5%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-family: var(--display);
+  font-size: clamp(3.4rem, min(13.2vw, 20svh), 15rem);
+  font-weight: 900;
+  line-height: 0.78;
+  letter-spacing: -0.075em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.edition-brutalist .ed-hero-name-line {
+  display: block;
+  color: var(--ink);
+}
+
+.edition-brutalist .ed-hero-name-line--band {
+  padding: 0 0.12em 0.03em 0.06em;
+  color: var(--concrete);
+  background: var(--ink);
+  transform: translate3d(calc(var(--p, 0) * 3vw), 0, 0);
+}
+
+.edition-brutalist .ed-hero-data {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1.05fr 1.25fr 0.7fr;
+  margin-top: 8px;
+  border-top: 2px solid var(--ink);
+}
+
+.edition-brutalist .ed-hero-data > * {
+  padding: 14px 18px 2px 0;
+  border-right: 1px solid var(--ink);
+}
+
+.edition-brutalist .ed-hero-data > *:not(:first-child) {
+  padding-left: 18px;
+}
+
+.edition-brutalist .ed-hero-data > *:last-child {
+  border-right: 0;
+  padding-right: 0;
+}
+
+.edition-brutalist .ed-hero-title {
+  margin: 0 0 6px;
+  font-size: clamp(1.25rem, 2.1vw, 2.3rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+.edition-brutalist .ed-hero-tagline {
+  margin: 0 0 8px;
+  font-size: clamp(0.9rem, 1.15vw, 1.15rem);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.edition-brutalist .ed-hero-location {
+  display: inline-block;
+  margin: 0;
+  padding: 3px 7px;
+  background: var(--orange);
+  color: var(--concrete);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.edition-brutalist .ed-hero-intro {
+  margin: 0;
+  max-width: 42ch;
+  font-size: clamp(0.9rem, 1.1vw, 1.1rem);
+  line-height: 1.4;
+}
+
+.edition-brutalist .ed-stats {
+  display: flex;
+  align-items: flex-end;
+}
+
+.edition-brutalist .ed-stat-value {
+  display: block;
+  font-family: var(--display);
+  font-size: clamp(2.8rem, 5vw, 5.5rem);
+  font-weight: 900;
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+  color: var(--orange);
+}
+
+.edition-brutalist .ed-stat-label {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ---------- section header shared by bays 02 & 03 ---------- */
+
+.edition-brutalist .ed-section-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 17svh;
+  padding: 1.5svh 0 1svh;
+  border-bottom: 4px solid var(--ink);
+}
+
+.edition-brutalist .ed-section-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(3rem, min(10vw, 15svh), 11rem);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.075em;
+  text-transform: uppercase;
+}
+
+.edition-brutalist .ed-photo-pair {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 15svh;
+}
+
+.edition-brutalist .ed-photo-window {
+  position: relative;
+  border: 2px solid var(--ink);
+  background: var(--concrete-deep);
+  overflow: hidden;
+}
+
+.edition-brutalist .ed-photo-window--tall {
+  width: 9vw;
+  height: 15svh;
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 88% 100%, 0 100%);
+  transform: translate3d(calc(var(--p, 0) * 3vw), 0, 0);
+}
+
+.edition-brutalist .ed-photo-window--small {
+  width: 6vw;
+  height: 10svh;
+  clip-path: polygon(0 12%, 88% 0, 100% 100%, 0 100%);
+}
+
+/* ---------- bay 02 / skills ---------- */
+
+.edition-brutalist .ed-skills-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 2svh;
+  border: 2px solid var(--ink);
+}
+
+.edition-brutalist .ed-skill-group {
+  display: flex;
+  flex-direction: column;
+  padding: 1.4svh 1.4vw;
+  border-right: 2px solid var(--ink);
+  background: rgba(231, 228, 220, 0.74);
+}
+
+.edition-brutalist .ed-skill-group:last-child {
+  border-right: 0;
+}
+
+.edition-brutalist .ed-skill-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 6px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.edition-brutalist .ed-index-mark {
+  flex: 0 0 auto;
+  padding: 3px 6px;
+  background: var(--orange);
+  color: var(--concrete);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.edition-brutalist .ed-skill-head h3 {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: clamp(1rem, 1.5vw, 1.6rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+
+.edition-brutalist .ed-stamp-icon {
+  flex: 0 0 auto;
+  display: block;
+  color: var(--ink);
+}
+
+.edition-brutalist .ed-skill-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.edition-brutalist .ed-skill-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 0.85svh 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.edition-brutalist .ed-skill-row:last-child {
+  border-bottom: 0;
+}
+
+.edition-brutalist .ed-skill-name {
+  font-size: clamp(0.88rem, 1.15vw, 1.2rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.edition-brutalist .ed-level {
+  display: flex;
+  gap: 3px;
+}
+
+.edition-brutalist .ed-level-cell {
+  width: clamp(8px, 1vw, 14px);
+  height: 10px;
+  border: 1px solid var(--ink);
+}
+
+.edition-brutalist .ed-level-cell.is-filled {
+  background: var(--ink);
+}
+
+.edition-brutalist .ed-level-num {
+  width: 2.2ch;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--orange);
+}
+
+/* ---------- bay 03 / experience ---------- */
+
+.edition-brutalist .ed-section-head--exp {
+  min-height: 14svh;
+}
+
+.edition-brutalist .ed-section-head--exp .ed-section-title {
+  font-size: clamp(2.6rem, min(7.4vw, 12svh), 8rem);
+}
+
+.edition-brutalist .ed-photo-window--strip {
+  position: relative;
+  width: 22vw;
+  height: 11svh;
+  clip-path: polygon(0 0, 96% 0, 100% 100%, 0 100%);
+}
+
+.edition-brutalist .ed-exp-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 2svh;
+  border: 2px solid var(--ink);
+}
+
+.edition-brutalist .ed-job {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.6svh 1.4vw;
+  border-right: 2px solid var(--ink);
+  background: rgba(231, 228, 220, 0.78);
+  overflow: hidden;
+}
+
+.edition-brutalist .ed-job:last-child {
+  border-right: 0;
+}
+
+.edition-brutalist .ed-job-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.edition-brutalist .ed-job-period {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.edition-brutalist .ed-job-stamp {
+  position: absolute;
+  top: 7svh;
+  right: 1vw;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.edition-brutalist .ed-job-role {
+  margin: 1.2svh 0 0.2svh;
+  max-width: 92%;
+  font-size: clamp(1.05rem, 1.55vw, 1.7rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.edition-brutalist .ed-job-company {
+  margin: 0 0 1svh;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--orange);
+}
+
+.edition-brutalist .ed-job-summary {
+  margin: 0 0 1svh;
+  padding: 8px 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  font-size: clamp(0.82rem, 0.95vw, 0.98rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.edition-brutalist .ed-job-highlights {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7svh;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.edition-brutalist .ed-job-highlights li {
+  position: relative;
+  padding-left: 16px;
+  font-size: clamp(0.78rem, 0.9vw, 0.94rem);
+  line-height: 1.35;
+}
+
+.edition-brutalist .ed-job-highlights li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 8px;
+  height: 8px;
+  background: var(--orange);
+}
+
+/* ---------- bay 04 / contact ---------- */
+
+.edition-brutalist .ed-contact-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.edition-brutalist .ed-contact-title {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  bottom: 5%;
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(3.5rem, min(13.5vw, 20svh), 15rem);
+  font-weight: 900;
+  line-height: 0.78;
+  letter-spacing: -0.075em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.edition-brutalist .ed-contact-slab {
+  position: absolute;
+  top: 2%;
+  right: 1%;
+  width: 38%;
+  height: 88%;
+  border: 2px solid var(--ink);
+  background: var(--concrete-deep);
+  clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%, 0 12%);
+  overflow: hidden;
+  transform: translate3d(calc(var(--p, 0) * 5vw), 0, 0);
+}
+
+.edition-brutalist .ed-contact-list {
+  flex: 0 0 auto;
+  border-top: 2px solid var(--ink);
+}
+
+.edition-brutalist .ed-contact-item {
+  display: grid;
+  grid-template-columns: 40px 140px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 1.5svh 0;
+  border-bottom: 1px solid var(--ink);
+}
+
+.edition-brutalist .ed-contact-label {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.edition-brutalist .ed-contact-value {
+  font-family: var(--display);
+  font-size: clamp(1.1rem, 2.4vw, 2.6rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+
+.edition-brutalist a.ed-contact-value:hover,
+.edition-brutalist a.ed-contact-value:focus-visible {
+  color: var(--orange);
+  border-bottom-color: var(--orange);
+  outline: none;
+}
+
+.edition-brutalist .ed-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 10px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- screen-space datum overlay ---------- */
+
+.edition-brutalist .ed-datum {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.edition-brutalist .ed-datum-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 3.5vw;
+  background: var(--ink);
+  color: var(--concrete);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.edition-brutalist .ed-datum-top::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 25%;
+  height: 3px;
+  background: var(--orange);
+  transform: translate3d(calc(var(--p, 0) * 300%), 0, 0);
+}
+
+.edition-brutalist .ed-datum-rail {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  border-top: 2px solid var(--ink);
+  background: var(--concrete);
+}
+
+.edition-brutalist .ed-datum-ticks {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 25%);
+  opacity: 0.45;
+}
+
+.edition-brutalist .ed-datum-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--p, 0) * 100%);
+  background: var(--orange);
+}
+
+.edition-brutalist .ed-datum-cursor {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  left: calc(var(--p, 0) * 100%);
+  width: 3px;
+  background: var(--ink);
+}
+
+/* ---------- vertical fallback: small screens, reduced motion, print ---------- */
+
+@media (max-width: 899px), (prefers-reduced-motion: reduce), print {
+  .edition-brutalist .ed-corridor {
+    height: auto;
+  }
+
+  .edition-brutalist .ed-stage {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+
+  .edition-brutalist .ed-track {
+    width: 100%;
+    flex-direction: column;
+    transform: none !important;
+  }
+
+  .edition-brutalist .ed-bay {
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+    min-height: 100svh;
+    border-right: 0;
+    border-bottom: 3px solid var(--ink);
+  }
+
+  .edition-brutalist .ed-bay-content {
+    transform: none !important;
+    opacity: 1;
+    padding: 24px 18px 28px;
+  }
+
+  .edition-brutalist .ed-datum,
+  .edition-brutalist .ed-ghost-numeral,
+  .edition-brutalist .ed-rebar--v,
+  .edition-brutalist .ed-rebar--h {
+    display: none;
+  }
+
+  .edition-brutalist .ed-hero-stage {
+    min-height: 40svh;
+  }
+
+  .edition-brutalist .ed-hero-slab {
+    width: 48%;
+    height: 78%;
+  }
+
+  .edition-brutalist .ed-hero-name {
+    bottom: 0;
+    font-size: clamp(2.8rem, 15vw, 7rem);
+  }
+
+  .edition-brutalist .ed-hero-data {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .edition-brutalist .ed-hero-data > *,
+  .edition-brutalist .ed-hero-data > *:not(:first-child) {
+    padding: 0 0 10px;
+    border-right: 0;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .edition-brutalist .ed-hero-data > *:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .edition-brutalist .ed-section-head {
+    min-height: auto;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .edition-brutalist .ed-section-title,
+  .edition-brutalist .ed-section-head--exp .ed-section-title {
+    font-size: clamp(2.6rem, 12vw, 5rem);
+  }
+
+  .edition-brutalist .ed-skills-grid,
+  .edition-brutalist .ed-exp-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .edition-brutalist .ed-skill-group,
+  .edition-brutalist .ed-job {
+    border-right: 0;
+    border-bottom: 2px solid var(--ink);
+    padding: 18px 4px;
+  }
+
+  .edition-brutalist .ed-skill-group:last-child,
+  .edition-brutalist .ed-job:last-child {
+    border-bottom: 0;
+  }
+
+  .edition-brutalist .ed-photo-pair,
+  .edition-brutalist .ed-photo-window--strip {
+    height: 18svh;
+    width: 100%;
+  }
+
+  .edition-brutalist .ed-photo-window--tall {
+    width: 60%;
+  }
+
+  .edition-brutalist .ed-photo-window--small {
+    width: 36%;
+  }
+
+  .edition-brutalist .ed-contact-stage {
+    min-height: 34svh;
+  }
+
+  .edition-brutalist .ed-contact-title {
+    bottom: 0;
+    font-size: clamp(2.8rem, 13vw, 6rem);
+  }
+
+  .edition-brutalist .ed-contact-slab {
+    width: 56%;
+    height: 82%;
+  }
+
+  .edition-brutalist .ed-contact-item {
+    grid-template-columns: 34px 1fr;
+    gap: 4px 12px;
+    padding: 14px 0;
+  }
+
+  .edition-brutalist .ed-contact-value {
+    grid-column: 2;
+    font-size: clamp(1.05rem, 4.5vw, 2rem);
+  }
+
+  .edition-brutalist .ed-truss {
+    opacity: 0.08;
+  }
+}
+
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  .edition-brutalist .ed-bay-content {
+    opacity: calc(0.82 + var(--near, 1) * 0.18);
+  }
+
+  .edition-brutalist .ed-rebar {
+    transform: translateY(calc(var(--near, 1) * 2svh)) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edition-brutalist .ed-rebar,
+  .edition-brutalist .ed-truss,
+  .edition-brutalist .ed-photo,
+  .edition-brutalist .ed-hero-axis,
+  .edition-brutalist .ed-hero-name-line--band,
+  .edition-brutalist .ed-hero-slab,
+  .edition-brutalist .ed-contact-slab,
+  .edition-brutalist .ed-photo-window--tall,
+  .edition-brutalist .ed-bay::before {
+    transform: none !important;
+  }
+
+  .edition-brutalist .ed-bay-content {
+    opacity: 1 !important;
+  }
+}

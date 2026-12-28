@@ -1,0 +1,1124 @@
+/* CUT / PASTE / COMPILE — photocopy zine, Z-axis scrap stack.
+   All selectors scoped under .edition-zine. */
+
+.edition-zine {
+  --paper: #f4f0e6;
+  --ink: #111111;
+  --acid: #f2ff00;
+  --tape: rgba(230, 214, 154, 0.72);
+  --font-heavy: Impact, 'Arial Black', 'Helvetica Neue', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --tear-a: polygon(
+    0% 2%, 5% 0%, 11% 2%, 18% 0%, 26% 2%, 34% 0%, 43% 1.5%, 52% 0%, 61% 2%,
+    70% 0%, 79% 2%, 88% 0%, 96% 2%, 100% 3%, 99% 14%, 100% 27%, 98.5% 40%,
+    100% 53%, 98.5% 66%, 100% 79%, 99% 91%, 100% 97%, 95% 100%, 87% 98%,
+    78% 100%, 68% 98%, 58% 100%, 48% 98%, 38% 100%, 28% 98%, 18% 100%, 9% 98%,
+    2% 100%, 0% 96%, 1.5% 83%, 0% 69%, 1.5% 55%, 0% 41%, 1.5% 27%, 0% 13%
+  );
+  --tear-b: polygon(
+    0% 0%, 8% 2%, 16% 0%, 24% 1.5%, 33% 0%, 42% 2%, 51% 0%, 60% 2%, 69% 0%,
+    78% 1.5%, 87% 0%, 95% 2%, 100% 1%, 98.5% 12%, 100% 25%, 99% 38%, 100% 51%,
+    98.5% 64%, 100% 77%, 99% 90%, 100% 98%, 93% 100%, 84% 98%, 74% 100%,
+    64% 98%, 54% 100%, 44% 98%, 34% 100%, 24% 98%, 14% 100%, 5% 98%, 0% 100%,
+    1.5% 88%, 0% 74%, 1.5% 60%, 0% 46%, 1.5% 32%, 0% 18%
+  );
+  --tear-c: polygon(
+    1% 1%, 9% 0%, 17% 2%, 25% 0%, 34% 1.5%, 43% 0%, 52% 2%, 61% 0%, 70% 2%,
+    79% 0%, 88% 1.5%, 97% 0%, 100% 2%, 99% 15%, 100% 28%, 98.5% 41%, 100% 54%,
+    99% 67%, 100% 80%, 98.5% 93%, 100% 98%, 92% 100%, 83% 98%, 73% 100%,
+    63% 98%, 53% 100%, 43% 98%, 33% 100%, 23% 98%, 13% 100%, 4% 98%, 0% 95%,
+    1.5% 82%, 0% 68%, 1.5% 54%, 0% 40%, 1.5% 26%, 0% 12%
+  );
+
+  position: relative;
+  min-height: 100svh;
+  perspective: 1200px;
+  perspective-origin: 50% 50%;
+  transform-style: preserve-3d;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.38'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  font-family: var(--font-mono);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.edition-zine ::selection {
+  background: var(--acid);
+  color: var(--ink);
+}
+
+.edition-zine .zine-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.edition-zine .keep-together,
+.edition-zine .zine-scrap {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+}
+
+.edition-zine .zine-section {
+  --sp: 0.5;
+  --dist: 0;
+  --near: 1;
+  position: relative;
+  min-height: 165svh;
+  perspective: 1200px;
+  perspective-origin: 50% 50%;
+  transform-style: preserve-3d;
+}
+
+.edition-zine .zine-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    repeating-radial-gradient(circle at 7px 11px, rgba(17, 17, 17, 0.08) 0 0.55px, transparent 0.75px 19px),
+    repeating-radial-gradient(circle at 23px 31px, rgba(17, 17, 17, 0.06) 0 0.5px, transparent 0.7px 23px);
+  opacity: 0.35;
+}
+
+/* --- Z-axis scrap motion driven by useSpatialScroll custom properties --- */
+.edition-zine .zine-scrap {
+  position: relative;
+  transform-style: preserve-3d;
+  transform:
+    translate3d(
+      calc(var(--tx, 0px) + clamp(-1, var(--dist, 0), 1) * var(--dx, 0px)),
+      calc(var(--ty, 0px) + clamp(-1, var(--dist, 0), 1) * var(--dy, 0px)),
+      calc(clamp(-1, var(--dist, 0), 1) * var(--z-travel, -260px))
+    )
+    rotate(calc(var(--rot, 0deg) + clamp(-1, var(--dist, 0), 1) * var(--spin, 0deg)))
+    scale(calc(1 + var(--near, 0) * var(--swell, 0.05)));
+  opacity: calc(var(--op-min, 0.88) + var(--near, 0) * var(--op-gain, 0.12));
+  will-change: transform, opacity;
+}
+
+.edition-zine .zine-scrap--float {
+  position: absolute;
+  top: var(--y, 0%);
+  left: var(--x, 0%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.edition-zine .zine-scrap--wall {
+  z-index: 1;
+}
+
+/* --- Torn paper, tape, staples, highlighter --- */
+.edition-zine .zine-paper {
+  position: relative;
+  background: var(--paper);
+  box-shadow: 5px 7px 0 rgba(17, 17, 17, 0.16);
+}
+
+.edition-zine .zine-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-radial-gradient(
+    circle at 2px 3px,
+    rgba(17, 17, 17, 0.07) 0 0.55px,
+    transparent 0.7px 8px
+  );
+  mix-blend-mode: multiply;
+  opacity: 0.45;
+}
+
+.edition-zine .zine-paper--tear-a {
+  clip-path: var(--tear-a);
+  padding: clamp(26px, 3vw, 44px);
+}
+
+.edition-zine .zine-paper--tear-b {
+  clip-path: var(--tear-b);
+  padding: clamp(26px, 3vw, 44px);
+}
+
+.edition-zine .zine-paper--tear-c {
+  clip-path: var(--tear-c);
+  padding: clamp(26px, 3vw, 44px);
+}
+
+.edition-zine .zine-tape {
+  position: absolute;
+  z-index: 4;
+  display: block;
+  width: 104px;
+  height: 25px;
+  background: var(--tape);
+  border-left: 1px dashed rgba(17, 17, 17, 0.22);
+  border-right: 1px dashed rgba(17, 17, 17, 0.22);
+  clip-path: polygon(2% 0%, 98% 4%, 100% 94%, 0% 100%);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.edition-zine .zine-tape--tl {
+  top: -11px;
+  left: 16px;
+  transform: rotate(-11deg);
+}
+
+.edition-zine .zine-tape--tr {
+  top: -10px;
+  right: 18px;
+  transform: rotate(9deg);
+}
+
+.edition-zine .zine-tape--top {
+  top: -13px;
+  left: 48%;
+  width: 132px;
+  transform: translateX(-50%) rotate(-4deg);
+}
+
+.edition-zine .zine-tape--bl {
+  bottom: -9px;
+  left: 24px;
+  transform: rotate(8deg);
+}
+
+.edition-zine .zine-tape--br {
+  bottom: -10px;
+  right: 22px;
+  width: 88px;
+  transform: rotate(-13deg);
+}
+
+.edition-zine .zine-staple {
+  position: absolute;
+  z-index: 5;
+  display: block;
+  width: 20px;
+  height: 4px;
+  background: #2c2c2c;
+  border: 1px solid rgba(244, 240, 230, 0.75);
+  box-shadow: 0 2px 0 rgba(17, 17, 17, 0.28);
+  pointer-events: none;
+}
+
+.edition-zine .zine-staple--left {
+  top: 26px;
+  left: 9px;
+  transform: rotate(-5deg);
+}
+
+.edition-zine .zine-staple--top {
+  top: 9px;
+  left: 48%;
+  transform: translateX(-50%) rotate(3deg);
+}
+
+.edition-zine .zine-mark {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  padding: 0 0.08em;
+}
+
+.edition-zine .zine-mark::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0.08em -0.04em 0.04em;
+  background: var(--acid);
+  transform: rotate(-1.2deg) skewX(-9deg);
+}
+
+/* --- Rubber stamps, icon clip-art, labels --- */
+.edition-zine .zine-icon-stamp {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: var(--ink);
+  background: rgba(244, 240, 230, 0.85);
+  border: 3px double var(--ink);
+  border-radius: 50%;
+  transform: rotate(var(--stamp-rot, 0deg));
+  opacity: 0.9;
+}
+
+.edition-zine .zine-scrap--wall .zine-icon-stamp {
+  width: 72px;
+  height: 72px;
+  border-style: dashed;
+  border-width: 3px;
+  background: var(--paper);
+  box-shadow: 3px 3px 0 rgba(17, 17, 17, 0.2);
+}
+
+.edition-zine .zine-scrap--wall:nth-of-type(3n) .zine-icon-stamp {
+  background: var(--acid);
+  border-style: solid;
+}
+
+.edition-zine .zine-icon-stamp-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.edition-zine .zine-stamp-label {
+  display: inline-block;
+  padding: 0.3em 0.72em;
+  border: 2px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+  background: var(--paper);
+}
+
+.edition-zine .zine-stamp-label--loc {
+  background: var(--ink);
+  color: var(--paper);
+  transform: rotate(-5deg);
+}
+
+.edition-zine .zine-stamp-label--period {
+  background: var(--acid);
+  transform: rotate(-4deg);
+}
+
+.edition-zine .zine-ink-slash {
+  width: 180px;
+  height: 30px;
+  background: var(--ink);
+  clip-path: polygon(0% 35%, 97% 0%, 100% 62%, 3% 100%);
+}
+
+/* --- Folio headers & ransom-note cut-out words --- */
+.edition-zine .zine-folio {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(1360px, 100%);
+  margin: 0 auto;
+  padding: 2.2rem clamp(20px, 5vw, 80px) 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.edition-zine .zine-folio .zine-cutword {
+  font-size: clamp(1.5rem, 3.4vw, 3rem);
+  letter-spacing: 0;
+}
+
+.edition-zine .zine-cutword {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 0.35em;
+  line-height: 1;
+}
+
+.edition-zine .zine-cutword__word {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+
+.edition-zine .zine-cutword__tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0.72em;
+  padding: 0.08em 0.08em 0.04em;
+  line-height: 1;
+}
+
+.edition-zine .zine-cutword__tile--0 {
+  background: var(--ink);
+  color: var(--acid);
+  font-family: var(--font-heavy);
+}
+
+.edition-zine .zine-cutword__tile--1 {
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-family: var(--font-serif);
+  font-weight: 900;
+  transform: rotate(-2deg);
+}
+
+.edition-zine .zine-cutword__tile--2 {
+  background: var(--acid);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 900;
+  transform: rotate(2deg);
+}
+
+.edition-zine .zine-cutword__tile--3 {
+  color: transparent;
+  -webkit-text-stroke: 1.8px var(--ink);
+  font-family: var(--font-heavy);
+  transform: rotate(-1.5deg);
+}
+
+/* --- Duotone xerox photography --- */
+.edition-zine .zine-photo {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--acid);
+  clip-path: var(--tear-b);
+}
+
+.edition-zine .zine-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+  filter: grayscale(1) contrast(1.7) sepia(1) hue-rotate(24deg) saturate(2.5);
+}
+
+.edition-zine .zine-photo--cover {
+  aspect-ratio: 4 / 4.5;
+  border: 3px solid var(--ink);
+}
+
+.edition-zine .zine-photo--cover img {
+  object-position: 50% 36%;
+}
+
+.edition-zine .zine-photo--splat {
+  background: transparent;
+  isolation: auto;
+  mix-blend-mode: multiply;
+  clip-path: var(--tear-c);
+}
+
+.edition-zine .zine-photo--splat img {
+  object-position: 50% 30%;
+  mix-blend-mode: normal;
+  filter: grayscale(1) contrast(2);
+}
+
+.edition-zine .zine-photo--wall {
+  width: clamp(120px, 16vw, 220px);
+  aspect-ratio: 1 / 1.1;
+  border: 2px solid var(--ink);
+}
+
+.edition-zine .zine-photo--portrait {
+  width: clamp(120px, 18vw, 210px);
+  aspect-ratio: 3 / 4;
+  flex-shrink: 0;
+  background: var(--acid);
+  clip-path: var(--tear-a);
+  border: 3px solid var(--ink);
+  transform: rotate(4deg);
+}
+
+.edition-zine .zine-photo--portrait img {
+  object-position: 50% 32%;
+  filter: grayscale(1) contrast(1.55) sepia(1) hue-rotate(185deg) saturate(2.2);
+}
+
+.edition-zine .zine-cover-back {
+  position: absolute;
+  z-index: -1;
+  inset: -12px -14px 14px 16px;
+  background: var(--acid);
+  border: 3px solid var(--ink);
+  clip-path: var(--tear-a);
+}
+
+/* --- Contact-sheet strip --- */
+.edition-zine .zine-contact-strip {
+  position: relative;
+  background: var(--ink);
+  padding: 16px 12px;
+  clip-path: var(--tear-c);
+}
+
+.edition-zine .zine-contact-strip::before,
+.edition-zine .zine-contact-strip::after {
+  content: '';
+  display: block;
+  height: 9px;
+  background-image: repeating-radial-gradient(
+    circle at 7px 4px,
+    var(--paper) 0 2px,
+    transparent 2.5px 18px
+  );
+}
+
+.edition-zine .zine-contact-strip::before {
+  margin-bottom: 7px;
+}
+
+.edition-zine .zine-contact-strip::after {
+  margin-top: 7px;
+}
+
+.edition-zine .zine-contact-strip__frames {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.edition-zine .zine-contact-strip__frame {
+  aspect-ratio: 1 / 0.85;
+  overflow: hidden;
+  border: 2px solid var(--paper);
+  background: var(--paper);
+}
+
+.edition-zine .zine-contact-strip__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.75) sepia(1) hue-rotate(30deg) saturate(2.3);
+}
+
+.edition-zine .zine-contact-strip__frame--alt img {
+  object-position: 68% 35%;
+  filter: grayscale(1) contrast(1.9) sepia(1) hue-rotate(190deg) saturate(2);
+}
+
+.edition-zine .zine-contact-strip--mini .zine-contact-strip__frames {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* --- FOLIO 01: cover collage --- */
+.edition-zine .zine-hero__stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-areas:
+    'id cover'
+    'intro cover'
+    'strip strip';
+  gap: 2.5rem clamp(1.5rem, 4vw, 4rem);
+  align-items: start;
+  width: min(1360px, 100%);
+  margin: 0 auto;
+  padding: 3.5rem clamp(20px, 5vw, 80px) 8rem;
+  min-height: 142svh;
+}
+
+.edition-zine .zine-float--splat {
+  z-index: 7;
+  width: clamp(150px, 17vw, 245px);
+  aspect-ratio: 1 / 1.2;
+}
+
+.edition-zine .zine-scrap--id {
+  grid-area: id;
+  z-index: 6;
+}
+
+.edition-zine .zine-scrap--cover {
+  grid-area: cover;
+  z-index: 4;
+  margin-top: 1.5rem;
+}
+
+.edition-zine .zine-scrap--intro {
+  grid-area: intro;
+  z-index: 5;
+  margin-top: -1rem;
+}
+
+.edition-zine .zine-scrap--sheet-strip {
+  grid-area: strip;
+  z-index: 3;
+  justify-self: center;
+  width: min(600px, 100%);
+  margin-top: 2.5rem;
+}
+
+.edition-zine .zine-name {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 3px;
+  margin: 0 0 1.35rem;
+  font-size: clamp(2.5rem, 6.6vw, 5.8rem);
+  line-height: 1;
+}
+
+.edition-zine .zine-name__word {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 3px;
+  margin-right: 0.38em;
+}
+
+.edition-zine .zine-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0.78em;
+  height: 1.08em;
+  padding: 0 0.06em;
+  line-height: 1;
+}
+
+.edition-zine .zine-tile--0 {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-heavy);
+  transform: rotate(-3deg) translateY(2px);
+}
+
+.edition-zine .zine-tile--1 {
+  background: var(--acid);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-family: var(--font-serif);
+  font-weight: 900;
+  transform: rotate(2.5deg) translateY(-3px);
+}
+
+.edition-zine .zine-tile--2 {
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 900;
+  transform: rotate(-1.5deg);
+}
+
+.edition-zine .zine-tile--3 {
+  color: transparent;
+  -webkit-text-stroke: 2.5px var(--ink);
+  font-family: var(--font-heavy);
+  transform: rotate(3deg) translateY(2px);
+}
+
+.edition-zine .zine-tile--4 {
+  background: var(--ink);
+  color: var(--acid);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 700;
+  transform: rotate(-2deg) translateY(-2px);
+}
+
+.edition-zine .zine-tile--5 {
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px dashed var(--ink);
+  font-family: var(--font-heavy);
+  transform: rotate(1.8deg);
+}
+
+.edition-zine .zine-title {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-heavy);
+  font-size: clamp(1.7rem, 3.6vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.edition-zine .zine-tagline {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 1.4rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1rem, 1.7vw, 1.35rem);
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.edition-zine .zine-tagline::after {
+  content: '';
+  display: block;
+  width: 82%;
+  height: 9px;
+  margin-top: 3px;
+  border-bottom: 3px solid var(--ink);
+  border-radius: 50% 40% 60% 30% / 100% 80% 100% 60%;
+  transform: rotate(-1.5deg);
+}
+
+.edition-zine .zine-intro__copy {
+  margin: 0 0 1.6rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1rem, 1.45vw, 1.2rem);
+  line-height: 1.7;
+}
+
+.edition-zine .zine-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  border: 3px solid var(--ink);
+  background: var(--acid);
+  transform: rotate(-2deg);
+}
+
+.edition-zine .zine-stat__value {
+  font-family: var(--font-heavy);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1;
+}
+
+.edition-zine .zine-stat__label {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* --- FOLIO 02: overcrowded wall of skill clippings --- */
+.edition-zine .zine-skills {
+  min-height: 175svh;
+}
+
+.edition-zine .zine-skills__stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem clamp(1rem, 2.5vw, 2.4rem);
+  align-items: start;
+  width: min(1400px, 100%);
+  margin: 0 auto;
+  padding: 4rem clamp(20px, 5vw, 80px) 9rem;
+  min-height: 155svh;
+}
+
+.edition-zine .zine-scrap--skill-sheet {
+  z-index: 5;
+}
+
+.edition-zine .zine-scrap--skill-1 {
+  margin-top: 5rem;
+}
+
+.edition-zine .zine-scrap--skill-2 {
+  margin-top: 10rem;
+}
+
+.edition-zine .zine-skill-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 1.2rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 4px solid var(--ink);
+}
+
+.edition-zine .zine-skill-sheet__head .zine-cutword {
+  font-size: clamp(1.05rem, 1.75vw, 1.5rem);
+}
+
+.edition-zine .zine-skill-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.edition-zine .zine-skill-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px dashed rgba(17, 17, 17, 0.45);
+}
+
+.edition-zine .zine-skill-row__icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.edition-zine .zine-skill-row__name {
+  font-family: var(--font-mono);
+  font-size: 0.98rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.edition-zine .zine-level {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.edition-zine .zine-level__bar {
+  display: block;
+  width: 16px;
+  height: 11px;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+}
+
+.edition-zine .zine-level__bar--on {
+  border: 0;
+  background: var(--ink);
+  clip-path: polygon(0% 10%, 95% 0%, 100% 88%, 4% 100%);
+}
+
+/* --- FOLIO 03: stacked pile of torn sheets --- */
+.edition-zine .zine-experience {
+  min-height: 180svh;
+}
+
+.edition-zine .zine-experience__stage {
+  position: relative;
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 3rem clamp(16px, 4vw, 48px) 9rem;
+  min-height: 160svh;
+}
+
+.edition-zine .zine-pile {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  width: min(900px, 100%);
+  margin: 0 auto;
+}
+
+.edition-zine .zine-scrap--job {
+  z-index: 5;
+}
+
+.edition-zine .zine-job .zine-paper {
+  padding-bottom: 104px;
+}
+
+.edition-zine .zine-job--1 {
+  margin-left: 3%;
+}
+
+.edition-zine .zine-job--2 {
+  margin-left: 6%;
+}
+
+.edition-zine .zine-job__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.edition-zine .zine-job__icon {
+  display: inline-flex;
+  padding: 0.4rem;
+  border: 3px double var(--ink);
+  transform: rotate(6deg);
+}
+
+.edition-zine .zine-job__role {
+  margin: 0;
+  font-family: var(--font-heavy);
+  font-size: clamp(1.6rem, 3.4vw, 2.65rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.edition-zine .zine-job__company {
+  margin: 0.35rem 0 1rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  font-style: italic;
+  font-weight: 700;
+}
+
+.edition-zine .zine-job__summary {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.edition-zine .zine-job__highlights {
+  list-style: none;
+  margin: 0;
+  padding-left: 1.25rem;
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  line-height: 1.68;
+}
+
+.edition-zine .zine-job__highlights li {
+  position: relative;
+  margin-bottom: 0.45rem;
+}
+
+.edition-zine .zine-job__highlights li:last-child {
+  margin-bottom: 0;
+}
+
+.edition-zine .zine-job__highlights li::before {
+  content: '';
+  position: absolute;
+  left: -1.15rem;
+  top: 0.58em;
+  width: 9px;
+  height: 9px;
+  background: var(--ink);
+  transform: rotate(9deg);
+}
+
+/* --- FOLIO 04: one giant taped poster --- */
+.edition-zine .zine-contact {
+  min-height: 155svh;
+}
+
+.edition-zine .zine-contact__stage {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  padding: 3.5rem clamp(18px, 4vw, 48px) 8rem;
+  min-height: 135svh;
+}
+
+.edition-zine .zine-scrap--poster {
+  z-index: 5;
+  width: 100%;
+}
+
+.edition-zine .zine-poster {
+  padding: clamp(28px, 5vw, 68px);
+}
+
+.edition-zine .zine-poster__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 5px solid var(--ink);
+}
+
+.edition-zine .zine-poster__head .zine-cutword {
+  font-size: clamp(1.8rem, 4.2vw, 3.5rem);
+  padding-top: 0.5rem;
+}
+
+.edition-zine .zine-contact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.edition-zine .zine-contact-row__link {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0.5rem;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 2px dashed var(--ink);
+}
+
+.edition-zine a.zine-contact-row__link:hover,
+.edition-zine a.zine-contact-row__link:focus-visible {
+  background: rgba(242, 255, 0, 0.55);
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.edition-zine .zine-contact-row__stamp {
+  padding: 0.35em 0.55em;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  transform: rotate(-2deg);
+}
+
+.edition-zine .zine-contact-row__value {
+  font-family: var(--font-heavy);
+  font-size: clamp(1.25rem, 3.5vw, 2.6rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.edition-zine .zine-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 3px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.edition-zine .zine-footer__folio {
+  letter-spacing: 0.14em;
+}
+
+/* --- Mobile: reduced rotation / Z intensity, clean stacking --- */
+@media (max-width: 1100px) {
+  .edition-zine .zine-skills__stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .edition-zine .zine-scrap--skill-2 {
+    margin-top: 3rem;
+  }
+}
+
+@media (max-width: 800px) {
+  .edition-zine .zine-section {
+    min-height: 140svh;
+  }
+
+  .edition-zine .zine-scrap {
+    transform:
+      translate3d(0, calc(clamp(-1, var(--dist, 0), 1) * 18px), calc(clamp(-1, var(--dist, 0), 1) * var(--z-travel-mobile, -70px)))
+      rotate(calc(var(--rot, 0deg) * 0.35))
+      scale(calc(1 + var(--near, 0) * 0.02));
+    --z-travel-mobile: -70px;
+  }
+
+  .edition-zine .zine-scrap--float,
+  .edition-zine .zine-float--splat {
+    display: none;
+  }
+
+  .edition-zine .zine-folio {
+    padding: 1.5rem 16px 0;
+  }
+
+  .edition-zine .zine-hero__stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'id'
+      'cover'
+      'intro'
+      'strip';
+    gap: 2.2rem;
+    min-height: 0;
+    padding: 2rem 16px 5rem;
+  }
+
+  .edition-zine .zine-scrap--cover,
+  .edition-zine .zine-scrap--intro,
+  .edition-zine .zine-scrap--sheet-strip {
+    margin-top: 0;
+  }
+
+  .edition-zine .zine-photo--cover {
+    aspect-ratio: 4 / 3.4;
+  }
+
+  .edition-zine .zine-skills__stage {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    min-height: 0;
+    padding: 2rem 16px 5rem;
+  }
+
+  .edition-zine .zine-scrap--skill-1,
+  .edition-zine .zine-scrap--skill-2 {
+    margin-top: 0;
+  }
+
+  .edition-zine .zine-experience__stage {
+    min-height: 0;
+    padding: 2rem 14px 5rem;
+  }
+
+  .edition-zine .zine-job--1,
+  .edition-zine .zine-job--2 {
+    margin-left: 0;
+    margin-top: 2.2rem;
+  }
+
+  .edition-zine .zine-contact__stage {
+    min-height: 0;
+    padding: 2rem 14px 5rem;
+  }
+
+  .edition-zine .zine-poster__head {
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .edition-zine .zine-photo--portrait {
+    width: 120px;
+  }
+
+  .edition-zine .zine-contact-row__link {
+    grid-template-columns: minmax(0, 1fr) 26px;
+    gap: 0.45rem 0.8rem;
+  }
+
+  .edition-zine .zine-contact-row__stamp {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .edition-zine .zine-contact-row__value {
+    font-size: clamp(1.3rem, 6vw, 2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edition-zine .zine-scrap,
+  .edition-zine .zine-tile,
+  .edition-zine .zine-cutword__tile,
+  .edition-zine .zine-tape,
+  .edition-zine .zine-staple,
+  .edition-zine .zine-icon-stamp,
+  .edition-zine .zine-stamp-label,
+  .edition-zine .zine-job__icon,
+  .edition-zine .zine-stat,
+  .edition-zine .zine-photo--portrait,
+  .edition-zine .zine-level__bar--on,
+  .edition-zine .zine-mark::before {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

@@ -1,0 +1,1003 @@
+/* DOSAGE — public-health advertising / clinical poster edition.
+   All motion is driven by --p on the root and --near on [data-space-section]. */
+
+.edition-health {
+  --paper: #f7f8f4;
+  --ink: #11110f;
+  --red: #d81f2a;
+  --teal: #0f7a6c;
+  --hazard: repeating-linear-gradient(-45deg, var(--red) 0 13px, var(--ink) 13px 26px);
+  --mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  --display: 'Arial Narrow', 'Helvetica Neue', Impact, 'Arial Black', sans-serif;
+
+  position: relative;
+  perspective: 900px;
+  perspective-origin: 50% 50%;
+  overflow-x: clip;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(rgba(17, 17, 15, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 17, 15, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.edition-health .keep-together,
+.edition-health .poster-sheet,
+.edition-health .rx-card,
+.edition-health .case-row,
+.edition-health .photo-frame,
+.edition-health .dose-display,
+.edition-health .rx-intro,
+.edition-health .contact-form,
+.edition-health .warning-strip {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+}
+
+/* ---------- zoom tunnel field (fixed behind the poster sheets) ---------- */
+
+.edition-health .tunnel-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(15, 122, 108, 0.14), transparent 62%);
+}
+
+.edition-health .tunnel-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 46vmin;
+  height: 46vmin;
+  border: 2px solid var(--teal);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  opacity: calc(0.45 - var(--p, 0) * 0.45);
+}
+
+.edition-health .tunnel-ring--a {
+  transform: translate(-50%, -50%) scale(calc(0.6 + var(--p, 0) * 2.4));
+}
+
+.edition-health .tunnel-ring--b {
+  border-style: dashed;
+  border-color: var(--red);
+  transform: translate(-50%, -50%) scale(calc(0.6 + (var(--p, 0) + 0.33) * 2.4));
+  opacity: calc(0.45 - (var(--p, 0) + 0.33) * 0.45);
+}
+
+.edition-health .tunnel-ring--c {
+  width: 30vmin;
+  height: 30vmin;
+  border: 1px solid var(--ink);
+  transform: translate(-50%, -50%) scale(calc(0.6 + (var(--p, 0) + 0.66) * 2.4));
+  opacity: calc(0.35 - (var(--p, 0) + 0.66) * 0.35);
+}
+
+.edition-health .tunnel-ring--d {
+  width: 78vmin;
+  height: 78vmin;
+  border: 1px dashed var(--teal);
+  transform: translate(-50%, -50%) scale(calc(0.6 + (var(--p, 0) + 0.16) * 2.4));
+  opacity: calc(0.28 - (var(--p, 0) + 0.16) * 0.28);
+}
+
+.edition-health .tunnel-cross {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: var(--ink);
+  opacity: calc(0.22 - var(--p, 0) * 0.18);
+}
+
+.edition-health .tunnel-cross--h {
+  width: 120vmax;
+  height: 1px;
+  transform: translate(-50%, -50%) scaleY(calc(1 + var(--p, 0) * 0.6));
+}
+
+.edition-health .tunnel-cross--v {
+  width: 1px;
+  height: 120vmax;
+  transform: translate(-50%, -50%) scaleX(calc(1 + var(--p, 0) * 0.6));
+}
+
+.edition-health .crosshair-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0.16;
+  background-image:
+    linear-gradient(var(--teal), var(--teal)),
+    linear-gradient(var(--teal), var(--teal)),
+    linear-gradient(var(--teal), var(--teal)),
+    linear-gradient(var(--teal), var(--teal));
+  background-size: 26px 2px, 2px 26px, 26px 2px, 2px 26px;
+  background-position: 18px 18px, 18px 18px, calc(100% - 18px) 18px, calc(100% - 18px) 18px;
+  background-repeat: no-repeat;
+}
+
+/* ---------- poster stages ---------- */
+
+.edition-health .dosage-main {
+  position: relative;
+  z-index: 2;
+}
+
+.edition-health .sheet-section {
+  position: relative;
+  height: 155svh;
+}
+
+.edition-health .sheet-section--hero {
+  height: 145svh;
+}
+
+.edition-health .sheet-section--experience {
+  height: 168svh;
+}
+
+.edition-health .sheet-section--contact {
+  height: 150svh;
+}
+
+.edition-health .sheet-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(10px, 1.8svh, 22px) clamp(12px, 3vw, 42px);
+  perspective: 900px;
+  perspective-origin: 50% 50%;
+  transform-style: preserve-3d;
+}
+
+.edition-health .poster-sheet {
+  --k: clamp(0.58, calc(var(--near, 1) * 1.8), 1);
+  --tilt: 0deg;
+  width: min(1140px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4svh, 16px);
+  padding: 0 clamp(14px, 2.6vw, 34px) clamp(12px, 2svh, 24px);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 12px 12px 0 var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  transform:
+    translateZ(calc(-200px * (1 - var(--k))))
+    scale(calc(0.8 + var(--k) * 0.2))
+    rotate(calc(var(--tilt) * (1 - var(--k))));
+  transform-origin: 50% 50%;
+}
+
+.edition-health .sheet-section--hero .poster-sheet {
+  --k: clamp(0.58, calc(var(--near, 1) * 1.8 + 0.28), 1);
+  --tilt: -1.1deg;
+}
+
+.edition-health .sheet-section--skills .poster-sheet {
+  --tilt: 1.1deg;
+}
+
+.edition-health .sheet-section--experience .poster-sheet {
+  --tilt: -0.8deg;
+}
+
+.edition-health .sheet-section--contact .poster-sheet {
+  --tilt: 0.9deg;
+}
+
+.edition-health .hazard-band {
+  height: 14px;
+  margin: 0 calc(-1 * clamp(14px, 2.6vw, 34px));
+  background: var(--hazard);
+  border-bottom: 2px solid var(--ink);
+}
+
+/* ---------- shared clinical typography & marks ---------- */
+
+.edition-health .lot-code {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.edition-health .rx-mark {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-weight: 700;
+  font-style: italic;
+  line-height: 0.9;
+  color: var(--red);
+}
+
+.edition-health .rx-mark--large {
+  font-size: clamp(3rem, 5.6vw, 5rem);
+  color: var(--teal);
+}
+
+.edition-health .seal {
+  --seal-rot: -10deg;
+  --k: var(--near, 1);
+  width: 64px;
+  height: 64px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 2px solid var(--red);
+  border-radius: 50%;
+  outline: 1px dashed var(--red);
+  outline-offset: 3px;
+  background: var(--paper);
+  color: var(--red);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  transform: rotate(var(--seal-rot)) scale(calc(0.45 + var(--k) * 0.55));
+  opacity: calc(0.35 + var(--k) * 0.65);
+}
+
+.edition-health .seal:nth-child(even) {
+  --seal-rot: 9deg;
+}
+
+.edition-health .sheet-section--hero .seal {
+  --k: clamp(0, calc(var(--near, 1) + 0.28), 1);
+}
+
+.edition-health .seal--hero {
+  width: 88px;
+  height: 88px;
+  border-color: var(--teal);
+  outline-color: var(--teal);
+  color: var(--teal);
+  font-size: 0.8rem;
+}
+
+.edition-health .seal--contact {
+  --seal-rot: -14deg;
+  width: 78px;
+  height: 78px;
+  border-color: var(--teal);
+  outline-color: var(--teal);
+  color: var(--teal);
+}
+
+.edition-health .sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 0 10px;
+  border-bottom: 3px double var(--ink);
+}
+
+.edition-health .sheet-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.edition-health .sheet-title-wrap h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2.4rem, 5.4vw, 4.6rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.edition-health .seal-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-right: 6px;
+}
+
+.edition-health .seal-row .seal {
+  width: 52px;
+  height: 52px;
+  font-size: 0.56rem;
+}
+
+/* ---------- halftone / duotone clinical photographs ---------- */
+
+.edition-health .photo-frame {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.edition-health .clinical-photo {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 26px;
+  padding: 5px;
+  background: var(--paper);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.edition-health .clinical-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 18px;
+}
+
+.edition-health .photo-frame--teal .clinical-photo img {
+  filter: grayscale(1) contrast(1.25) brightness(1.02) sepia(0.55) hue-rotate(118deg) saturate(1.8);
+}
+
+.edition-health .photo-frame--red .clinical-photo img {
+  filter: grayscale(1) contrast(1.25) sepia(0.7) hue-rotate(-35deg) saturate(2.4);
+}
+
+.edition-health .clinical-photo::before,
+.edition-health .clinical-photo::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 18px;
+  pointer-events: none;
+}
+
+.edition-health .photo-frame--teal .clinical-photo::before {
+  background: rgba(15, 122, 108, 0.24);
+  mix-blend-mode: color;
+}
+
+.edition-health .photo-frame--red .clinical-photo::before {
+  background: rgba(216, 31, 42, 0.25);
+  mix-blend-mode: color;
+}
+
+.edition-health .clinical-photo::after {
+  background-image: radial-gradient(rgba(17, 17, 15, 0.6) 0.85px, transparent 1px);
+  background-size: 4px 4px;
+  mix-blend-mode: multiply;
+  opacity: 0.38;
+}
+
+.edition-health .photo-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 6px 0;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+.edition-health .photo-caption-ticks {
+  color: var(--red);
+  letter-spacing: 0.24em;
+}
+
+/* ---------- hero poster ---------- */
+
+.edition-health .hero-reg {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0 8px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.edition-health .hero-reg span:last-child {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.edition-health .hero-headline {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.edition-health .hero-name {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(3.4rem, 9.6vw, 8.6rem);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 0.84;
+  text-transform: uppercase;
+}
+
+.edition-health .hero-title-band {
+  background: var(--red);
+  color: #fff;
+  padding: 0.3em 0.6em;
+  border: 2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.edition-health .hero-title-band span {
+  font-size: clamp(1rem, 2.5vw, 2.1rem);
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.edition-health .hero-tagline {
+  margin: 0;
+  padding: 8px 0 10px;
+  border-bottom: 3px double var(--ink);
+  font-size: clamp(1rem, 1.8vw, 1.45rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.edition-health .hero-body {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: clamp(14px, 2.4vw, 30px);
+  align-items: stretch;
+}
+
+.edition-health .hero-copy-col {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.6svh, 18px);
+  min-width: 0;
+}
+
+.edition-health .dose-display {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 12px 14px 10px;
+  border: 2px solid var(--ink);
+  border-left: 10px solid var(--red);
+  background: #fff;
+}
+
+.edition-health .dose-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.edition-health .dose-value {
+  font-family: var(--display);
+  font-size: clamp(4.2rem, 8.2vw, 7.6rem);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  color: var(--red);
+}
+
+.edition-health .dose-label {
+  display: block;
+  margin-top: 6px;
+  padding: 3px 6px;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.edition-health .seal--hero {
+  margin-left: auto;
+  margin-bottom: 2px;
+}
+
+.edition-health .rx-intro {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  background: var(--paper);
+}
+
+.edition-health .rx-intro p {
+  margin: 0;
+  font-size: clamp(0.88rem, 1.25vw, 1.05rem);
+  line-height: 1.45;
+  font-weight: 500;
+  padding-top: 4px;
+  border-top: 1px solid rgba(17, 17, 15, 0.25);
+}
+
+.edition-health .hero-photo .clinical-photo {
+  height: clamp(190px, 31svh, 330px);
+}
+
+/* ---------- skills dosage poster ---------- */
+
+.edition-health .skills-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.5vw, 18px);
+}
+
+.edition-health .rx-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  border: 2px solid var(--ink);
+  border-top: 8px solid var(--teal);
+  background: #fff;
+}
+
+.edition-health .rx-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.edition-health .rx-card-head .seal {
+  width: 44px;
+  height: 44px;
+  border-width: 2px;
+  outline-offset: 2px;
+  font-size: 0.55rem;
+}
+
+.edition-health .rx-card:nth-child(even) .rx-card-head .seal {
+  --seal-rot: 8deg;
+}
+
+.edition-health .rx-card-head h3 {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.45vw, 1.25rem);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.edition-health .dose-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.edition-health .dose-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(17, 17, 15, 0.22);
+}
+
+.edition-health .dose-row:last-child {
+  border-bottom: 0;
+}
+
+.edition-health .dose-row-name {
+  font-size: clamp(0.82rem, 1.1vw, 0.98rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.edition-health .dose-units {
+  display: flex;
+  gap: 3px;
+}
+
+.edition-health .dose-pill {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+}
+
+.edition-health .dose-pill.is-filled {
+  background: linear-gradient(90deg, var(--red) 50%, var(--paper) 50%);
+  border-color: var(--ink);
+}
+
+.edition-health .dose-row-code {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--teal);
+  min-width: 30px;
+  text-align: right;
+}
+
+.edition-health .skills-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: clamp(10px, 1.5vw, 18px);
+  align-items: stretch;
+}
+
+.edition-health .warning-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border: 2px solid var(--red);
+  background: #fff;
+}
+
+.edition-health .warning-mark {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--red);
+  color: #fff;
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 900;
+  border-radius: 50%;
+}
+
+.edition-health .warning-photo .clinical-photo {
+  height: clamp(110px, 19svh, 185px);
+}
+
+/* ---------- experience case-history poster ---------- */
+
+.edition-health .case-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 18px);
+  align-items: stretch;
+}
+
+.edition-health .case-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  border: 2px solid var(--ink);
+  background: #fff;
+}
+
+.edition-health .case-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.edition-health .case-index {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--ink);
+  padding: 2px 6px;
+}
+
+.edition-health .case-period {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--teal);
+}
+
+.edition-health .case-role {
+  margin: 0;
+  font-size: clamp(0.98rem, 1.5vw, 1.3rem);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.edition-health .case-company {
+  background: var(--red);
+  color: #fff;
+  padding: 4px 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.edition-health .case-summary {
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(17, 17, 15, 0.25);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.edition-health .case-highlights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.edition-health .case-highlights li {
+  position: relative;
+  padding-left: 14px;
+  font-size: clamp(0.74rem, 0.95vw, 0.84rem);
+  line-height: 1.35;
+}
+
+.edition-health .case-highlights li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 6px;
+  height: 6px;
+  background: var(--red);
+}
+
+.edition-health .case-photo .clinical-photo {
+  height: clamp(105px, 18svh, 175px);
+}
+
+/* ---------- contact prescription poster ---------- */
+
+.edition-health .contact-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: clamp(14px, 2.4vw, 30px);
+  align-items: stretch;
+}
+
+.edition-health .contact-form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px 14px clamp(86px, 10vw, 120px);
+  border: 2px solid var(--ink);
+  border-left: 10px solid var(--red);
+  background: #fff;
+  min-height: 260px;
+}
+
+.edition-health .seal--contact {
+  position: absolute;
+  left: 14px;
+  bottom: 16px;
+}
+
+.edition-health .contact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 3px double var(--ink);
+}
+
+.edition-health .contact-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--ink);
+}
+
+.edition-health .contact-label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.edition-health .contact-value {
+  font-size: clamp(1rem, 1.7vw, 1.4rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  color: var(--ink);
+  position: relative;
+  z-index: 2;
+}
+
+.edition-health a.contact-value:hover,
+.edition-health a.contact-value:focus-visible {
+  color: var(--red);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  outline: none;
+}
+
+.edition-health .specimen-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 1.5vw, 16px);
+  align-items: start;
+}
+
+.edition-health .specimen-pair .clinical-photo {
+  height: clamp(160px, 30svh, 290px);
+}
+
+.edition-health .colophon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 3px double var(--ink);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- responsive & reduced zoom ---------- */
+
+@media (max-width: 1000px) {
+  .edition-health .seal-row {
+    gap: 8px;
+  }
+
+  .edition-health .skills-grid,
+  .edition-health .case-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+  .edition-health .sheet-section,
+  .edition-health .sheet-section--hero,
+  .edition-health .sheet-section--experience,
+  .edition-health .sheet-section--contact {
+    height: auto;
+    min-height: 100svh;
+    padding: 22px 0;
+  }
+
+  .edition-health .sheet-stage {
+    position: static;
+    height: auto;
+    min-height: auto;
+    padding: 0 12px;
+    perspective: none;
+    transform-style: flat;
+  }
+
+  .edition-health .poster-sheet {
+    --k: clamp(0.85, var(--near, 1), 1);
+    transform: scale(calc(0.94 + var(--k) * 0.06));
+  }
+
+  .edition-health .sheet-section--hero .poster-sheet {
+    --k: clamp(0.85, calc(var(--near, 1) + 0.28), 1);
+  }
+
+  .edition-health .seal {
+    transform: rotate(var(--seal-rot)) scale(calc(0.85 + var(--k) * 0.15));
+  }
+
+  .edition-health .tunnel-ring--b,
+  .edition-health .tunnel-ring--c,
+  .edition-health .tunnel-ring--d {
+    opacity: 0.12;
+  }
+
+  .edition-health .hero-body,
+  .edition-health .skills-grid,
+  .edition-health .case-list,
+  .edition-health .skills-foot,
+  .edition-health .contact-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .edition-health .seal-row {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .edition-health .hero-photo .clinical-photo {
+    height: clamp(180px, 34svh, 300px);
+  }
+
+  .edition-health .specimen-pair .clinical-photo {
+    height: clamp(150px, 26svh, 240px);
+  }
+
+  .edition-health .contact-form {
+    padding-left: clamp(16px, 5vw, 28px);
+    min-height: 0;
+  }
+
+  .edition-health .seal--contact {
+    position: static;
+    margin-bottom: 4px;
+  }
+}
+
+@media (max-height: 760px) and (min-width: 801px) {
+  .edition-health .sheet-stage {
+    padding: 8px 20px;
+  }
+
+  .edition-health .poster-sheet {
+    gap: 6px;
+    padding-bottom: 8px;
+  }
+
+  .edition-health .hero-photo .clinical-photo {
+    height: 170px;
+  }
+
+  .edition-health .warning-photo .clinical-photo,
+  .edition-health .case-photo .clinical-photo {
+    height: 100px;
+  }
+
+  .edition-health .specimen-pair .clinical-photo {
+    height: 160px;
+  }
+
+  .edition-health .seal-row .seal {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edition-health,
+  .edition-health *,
+  .edition-health *::before,
+  .edition-health *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .edition-health .tunnel-field {
+    display: none;
+  }
+
+  .edition-health .poster-sheet,
+  .edition-health .seal {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

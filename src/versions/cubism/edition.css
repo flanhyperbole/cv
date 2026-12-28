@@ -1,0 +1,893 @@
+/* ==========================================================================
+   FACETS · Analytic cubism — perspective orbit of translucent planes
+   All selectors scoped under .edition-cubism
+   ========================================================================== */
+
+.edition-cubism {
+  --parchment: #d6c3a1;
+  --parchment-hi: #e6d7bc;
+  --parchment-lo: #c3ac85;
+  --ink: #1f2a44;
+  --black: #14161c;
+  --terra: #c4552d;
+  --ochre: #c9963f;
+  --teal: #2e6e73;
+  --hair: rgba(31, 42, 68, 0.45);
+  --p: 0;
+  --font-display: Georgia, 'Times New Roman', 'Iowan Old Style', serif;
+  --font-sans: 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+
+  position: relative;
+  min-height: 100svh;
+  background: var(--parchment);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  perspective: 1000px;
+  perspective-origin: 50% calc(var(--p, 0) * (100% - 100svh) + 50svh);
+  overflow: clip;
+}
+
+.edition-cubism .ed-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(122deg, #d6c3a1 0%, #cbb48e 42%, #dccbb0 78%, #cfb995 100%);
+}
+
+.edition-cubism .ed-canvas-weave,
+.edition-cubism .ed-canvas-lines {
+  position: absolute;
+  inset: 0;
+}
+
+.edition-cubism .ed-canvas-weave {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(31, 42, 68, 0.045) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(196, 85, 45, 0.04) 0 1px, transparent 1px 5px),
+    radial-gradient(circle at 18% 12%, rgba(201, 150, 63, 0.3), transparent 34%),
+    radial-gradient(circle at 84% 46%, rgba(46, 110, 115, 0.2), transparent 36%),
+    radial-gradient(circle at 22% 84%, rgba(196, 85, 45, 0.17), transparent 32%);
+}
+
+.edition-cubism .ed-canvas-lines {
+  background-image:
+    repeating-linear-gradient(34deg, transparent 0 116px, rgba(31, 42, 68, 0.11) 116px 117px),
+    repeating-linear-gradient(-38deg, transparent 0 162px, rgba(196, 85, 45, 0.12) 162px 163px);
+}
+
+.edition-cubism .ed-canvas-block {
+  position: absolute;
+  opacity: 0.42;
+}
+
+.edition-cubism .ed-canvas-block--a {
+  top: 2%;
+  left: -6%;
+  width: 62vw;
+  height: 110svh;
+  background: rgba(201, 150, 63, 0.34);
+  clip-path: polygon(0 0, 76% 6%, 100% 62%, 32% 100%, 0 74%);
+}
+
+.edition-cubism .ed-canvas-block--b {
+  top: 24%;
+  right: -8%;
+  width: 56vw;
+  height: 130svh;
+  background: rgba(31, 42, 68, 0.16);
+  clip-path: polygon(18% 0, 100% 12%, 100% 100%, 0 82%, 6% 28%);
+}
+
+.edition-cubism .ed-canvas-block--c {
+  top: 54%;
+  left: -4%;
+  width: 70vw;
+  height: 120svh;
+  background: rgba(196, 85, 45, 0.2);
+  clip-path: polygon(0 14%, 64% 0, 100% 48%, 78% 100%, 12% 88%);
+}
+
+.edition-cubism .ed-canvas-block--d {
+  top: 78%;
+  right: -4%;
+  width: 52vw;
+  height: 100svh;
+  background: rgba(46, 110, 115, 0.18);
+  clip-path: polygon(24% 0, 100% 18%, 88% 100%, 0 76%);
+}
+
+/* ── 3D orbit rig ─────────────────────────────────────────────────────────── */
+.edition-cubism .ed-orbit {
+  position: relative;
+  z-index: 1;
+  transform-style: preserve-3d;
+  transform-origin: 50% calc(var(--p, 0) * (100% - 100svh) + 50svh);
+  transform:
+    rotateY(calc(var(--p, 0) * 34deg - 17deg))
+    rotateX(calc(var(--p, 0) * -10deg + 5deg))
+    translateZ(calc(var(--p, 0) * 50px - 25px));
+  will-change: transform;
+}
+
+.edition-cubism .ed-section {
+  --tilt: calc(var(--idx, 0) - 1.5);
+  position: relative;
+  min-height: 150svh;
+  display: grid;
+  place-items: center;
+  padding: 7svh 2vw;
+  transform-style: preserve-3d;
+  transform:
+    translateZ(calc(var(--near, 0) * 100px - 120px))
+    rotateY(calc((1 - var(--near, 0)) * -9deg + var(--tilt) * 1.6deg))
+    rotateX(calc((1 - var(--near, 0)) * 4.5deg))
+    rotateZ(calc((1 - var(--near, 0)) * -1.2deg));
+}
+
+.edition-cubism .ed-experience {
+  min-height: 165svh;
+}
+
+.edition-cubism .ed-contact {
+  min-height: 140svh;
+}
+
+.edition-cubism .ed-stage {
+  position: relative;
+  width: min(1220px, 94vw);
+  min-height: min(1060px, 130svh);
+  transform-style: preserve-3d;
+}
+
+/* ── Planes, depth and decay ──────────────────────────────────────────────── */
+.edition-cubism .ed-plane {
+  --z: 0px;
+  --ry: 0deg;
+  --rx: 0deg;
+  --rz: 0deg;
+  --swing: 2deg;
+  position: absolute;
+  transform-style: preserve-3d;
+  transform:
+    translateZ(calc(var(--z) + var(--near, 0) * 34px))
+    rotateY(calc(var(--ry) + (1 - var(--near, 0)) * var(--swing)))
+    rotateX(calc(var(--rx) + (1 - var(--near, 0)) * -1deg))
+    rotateZ(calc(var(--rz) + (1 - var(--near, 0)) * 0.45deg));
+}
+
+.edition-cubism .ed-ground {
+  inset: 0;
+  z-index: 0;
+  opacity: clamp(0.16, calc(0.24 + var(--near, 0) * 0.55), 0.85);
+  filter: blur(calc((1 - var(--near, 0)) * 2.5px));
+}
+
+.edition-cubism .ed-ground--ochre {
+  clip-path: polygon(2% 4%, 62% 0, 94% 38%, 72% 92%, 8% 84%);
+  background: linear-gradient(142deg, rgba(201, 150, 63, 0.85), rgba(214, 195, 161, 0.3));
+}
+
+.edition-cubism .ed-ground--ink {
+  clip-path: polygon(38% 8%, 100% 2%, 96% 76%, 46% 100%, 20% 52%);
+  background: linear-gradient(32deg, rgba(31, 42, 68, 0.8), rgba(46, 110, 115, 0.35));
+}
+
+.edition-cubism .ed-ground--terra {
+  clip-path: polygon(0 36%, 48% 22%, 66% 100%, 4% 96%);
+  background: linear-gradient(18deg, rgba(196, 85, 45, 0.78), rgba(201, 150, 63, 0.3));
+}
+
+/* Photographic shards: simultaneous viewpoints of the same subject */
+.edition-cubism .ed-shard {
+  z-index: 1;
+  opacity: clamp(0.1, calc(0.16 + var(--near, 0) * 0.78), 0.94);
+  filter:
+    drop-shadow(6px 6px 0 rgba(20, 22, 28, 0.9))
+    blur(calc((1 - var(--near, 0)) * 2px));
+}
+
+.edition-cubism .ed-shard-clip {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  clip-path: var(--cut);
+  background: var(--ink);
+}
+
+.edition-cubism .ed-shard-clip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.06) saturate(0.88);
+}
+
+.edition-cubism .ed-cut-a { --cut: polygon(3% 0, 94% 7%, 100% 66%, 72% 100%, 0 90%, 0 18%); }
+.edition-cubism .ed-cut-b { --cut: polygon(0 0, 86% 4%, 100% 38%, 92% 100%, 12% 95%, 0 56%); }
+.edition-cubism .ed-cut-c { --cut: polygon(8% 0, 100% 14%, 92% 88%, 34% 100%, 0 62%); }
+.edition-cubism .ed-cut-d { --cut: polygon(0 14%, 78% 0, 100% 72%, 58% 100%, 6% 88%); }
+.edition-cubism .ed-cut-e { --cut: polygon(4% 0, 100% 10%, 90% 92%, 18% 100%, 0 42%); }
+.edition-cubism .ed-cut-f { --cut: polygon(0 6%, 82% 0, 100% 58%, 76% 100%, 0 88%); }
+.edition-cubism .ed-cut-g { --cut: polygon(10% 0, 100% 8%, 88% 100%, 0 86%, 0 32%); }
+.edition-cubism .ed-cut-h { --cut: polygon(0 0, 92% 12%, 100% 76%, 62% 100%, 4% 90%); }
+.edition-cubism .ed-cut-i { --cut: polygon(0 10%, 90% 0, 100% 62%, 70% 100%, 0 82%); }
+.edition-cubism .ed-cut-j { --cut: polygon(14% 0, 100% 16%, 86% 100%, 0 88%, 0 28%); }
+
+/* Construction lines and wireframe engineering glyphs */
+.edition-cubism .ed-scaffold-plane {
+  inset: 0;
+  z-index: 2;
+  color: var(--ink);
+  opacity: clamp(0.12, calc(0.2 + var(--near, 0) * 0.44), 0.68);
+  filter: blur(calc((1 - var(--near, 0)) * 1.4px));
+  pointer-events: none;
+}
+
+.edition-cubism .ed-scaffold {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.edition-cubism .ed-wire-icon {
+  z-index: 2;
+  color: var(--ink);
+  opacity: clamp(0.12, calc(0.18 + var(--near, 0) * 0.48), 0.7);
+  filter: blur(calc((1 - var(--near, 0)) * 1.4px));
+  pointer-events: none;
+}
+
+/* ── Opaque facet cards ───────────────────────────────────────────────────── */
+.edition-cubism .ed-facet-wrap {
+  z-index: 4;
+  filter: drop-shadow(9px 9px 0 var(--black));
+}
+
+.edition-cubism .ed-facet {
+  position: relative;
+  clip-path: var(--cut);
+  padding: clamp(18px, 2.3vw, 30px);
+  border: 2px solid var(--black);
+  background: var(--parchment-hi);
+  color: var(--ink);
+}
+
+.edition-cubism .ed-facet::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid currentColor;
+  opacity: 0.32;
+  clip-path: var(--cut);
+  pointer-events: none;
+}
+
+.edition-cubism .ed-facet--ink {
+  background: var(--ink);
+  color: var(--parchment-hi);
+}
+
+.edition-cubism .ed-facet--terra {
+  background: var(--terra);
+  color: var(--parchment-hi);
+}
+
+.edition-cubism .ed-cut-identity { --cut: polygon(0 4%, 94% 0, 100% 14%, 98% 100%, 6% 96%, 0 78%); }
+.edition-cubism .ed-cut-card { --cut: polygon(0 0, 93% 0, 100% 12%, 100% 100%, 7% 100%, 0 88%); }
+.edition-cubism .ed-cut-trap { --cut: polygon(7% 0, 100% 0, 93% 100%, 0 100%, 0 10%); }
+.edition-cubism .ed-cut-contact { --cut: polygon(0 0, 100% 5%, 94% 100%, 0 92%); }
+.edition-cubism .ed-cut-footer { --cut: polygon(3% 0, 100% 0, 96% 100%, 0 100%); }
+
+.edition-cubism .ed-facet-index,
+.edition-cubism .ed-facet-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.edition-cubism .ed-facet-head {
+  justify-content: space-between;
+}
+
+.edition-cubism .ed-roman {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4.4vw, 4rem);
+  font-style: italic;
+  line-height: 0.9;
+  color: var(--terra);
+}
+
+.edition-cubism .ed-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  border: 1px solid currentColor;
+  padding: 3px 7px;
+}
+
+.edition-cubism .ed-section-mark {
+  position: absolute;
+  top: 3%;
+  left: 2%;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0;
+  color: var(--ink);
+  transform: translateZ(50px);
+}
+
+.edition-cubism .ed-section-word {
+  font-size: clamp(1.1rem, 2.2vw, 1.8rem);
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* ── I · Hero ─────────────────────────────────────────────────────────────── */
+.edition-cubism .ed-shard--a { top: 3%; left: 4%; width: 56%; height: 74%; }
+.edition-cubism .ed-shard--a img { object-position: 50% 34%; }
+.edition-cubism .ed-shard--b { top: 0; right: 0; width: 44%; height: 90%; }
+.edition-cubism .ed-shard--b img { object-position: 42% 30%; }
+.edition-cubism .ed-shard--c { top: 40%; left: 38%; width: 32%; height: 44%; }
+.edition-cubism .ed-shard--c img { object-position: 50% 28%; transform: scale(1.45); }
+.edition-cubism .ed-shard--d { bottom: 2%; left: -3%; width: 32%; height: 42%; }
+.edition-cubism .ed-shard--d img { object-position: 42% 36%; transform: scale(1.35); }
+
+.edition-cubism .ed-wire-icon--branch { top: 12%; right: 4%; transform: rotate(-14deg) translateZ(26px); }
+.edition-cubism .ed-wire-icon--layers { bottom: 14%; right: 10%; transform: rotate(9deg) translateZ(30px); }
+.edition-cubism .ed-wire-icon--database { bottom: 7%; left: 38%; transform: rotate(-6deg) translateZ(24px); }
+.edition-cubism .ed-wire-icon--cpu { top: 16%; right: 3%; transform: rotate(12deg) translateZ(10px); }
+.edition-cubism .ed-wire-icon--merge { bottom: 6%; right: 6%; transform: rotate(-11deg) translateZ(12px); }
+
+.edition-cubism .ed-name-row {
+  z-index: 5;
+  top: 5%;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin: 0;
+  padding: 0 2%;
+  transform-style: preserve-3d;
+  transform: translateZ(140px);
+}
+
+.edition-cubism .ed-name-frag {
+  --shift: 0;
+  --rz: 0deg;
+  position: relative;
+  display: inline-block;
+  transform-style: preserve-3d;
+  transform:
+    translateY(var(--shift))
+    rotateZ(calc(var(--rz) + (1 - var(--near, 0)) * 0.6deg))
+    translateZ(calc(var(--near, 0) * 24px));
+  filter: drop-shadow(5px 5px 0 var(--black));
+}
+
+.edition-cubism .ed-name-cut {
+  display: block;
+  padding: 0.04em 0.15em 0.1em;
+  clip-path: polygon(0 6%, 94% 0, 100% 88%, 8% 100%);
+  font-family: var(--font-display);
+  font-size: clamp(2.7rem, 7.6vw, 7.4rem);
+  font-weight: 900;
+  line-height: 0.88;
+  letter-spacing: -0.06em;
+  white-space: pre;
+}
+
+.edition-cubism .ed-name-frag--0 { --shift: 0.08em; --rz: -6deg; }
+.edition-cubism .ed-name-frag--0 .ed-name-cut { background: var(--parchment-hi); color: var(--ink); }
+.edition-cubism .ed-name-frag--1 { --shift: -0.05em; --rz: 3deg; margin-left: -0.04em; }
+.edition-cubism .ed-name-frag--1 .ed-name-cut { background: var(--ink); color: var(--parchment-hi); }
+.edition-cubism .ed-name-frag--2 { --shift: 0.12em; --rz: -4deg; margin-left: 0.06em; }
+.edition-cubism .ed-name-frag--2 .ed-name-cut { background: var(--terra); color: var(--parchment-hi); }
+.edition-cubism .ed-name-frag--3 { --shift: -0.03em; --rz: 5deg; margin-left: -0.05em; }
+.edition-cubism .ed-name-frag--3 .ed-name-cut { background: var(--ochre); color: var(--ink); }
+
+.edition-cubism .ed-identity-wrap {
+  top: 34%;
+  left: 4%;
+  width: min(560px, 54%);
+}
+
+.edition-cubism .ed-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.6vw, 3.2rem);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.edition-cubism .ed-tagline {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1rem, 1.5vw, 1.35rem);
+  color: var(--terra);
+}
+
+.edition-cubism .ed-location,
+.edition-cubism .ed-stat-label,
+.edition-cubism .ed-num,
+.edition-cubism .ed-period,
+.edition-cubism .ed-level-num {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.edition-cubism .ed-location {
+  margin: 0 0 14px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--hair);
+  padding: 7px 0;
+}
+
+.edition-cubism .ed-intro {
+  margin: 0 0 18px;
+  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.edition-cubism .ed-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.edition-cubism .ed-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 3px solid var(--terra);
+}
+
+.edition-cubism .ed-stat-value {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.2vw, 2.8rem);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--terra);
+}
+
+.edition-cubism .ed-stat-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+/* ── II · Skills ──────────────────────────────────────────────────────────── */
+.edition-cubism .ed-shard--e { top: 5%; right: 2%; width: 38%; height: 54%; }
+.edition-cubism .ed-shard--f { bottom: 2%; left: -2%; width: 36%; height: 48%; }
+
+.edition-cubism .ed-skill-cards {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2.6vw, 34px);
+  align-items: start;
+  margin-top: 16svh;
+  padding: 0 1%;
+  transform-style: preserve-3d;
+}
+
+.edition-cubism .ed-skill-wrap {
+  position: relative;
+}
+
+.edition-cubism .ed-skill-wrap--1 { margin-top: 9svh; }
+.edition-cubism .ed-skill-wrap--2 { margin-top: 3svh; }
+
+.edition-cubism .ed-category {
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.1vw, 1.9rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.edition-cubism .ed-skill-list,
+.edition-cubism .ed-highlights {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.edition-cubism .ed-skill-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 9px 0;
+  border-top: 1px solid currentColor;
+}
+
+.edition-cubism .ed-skill-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.edition-cubism .ed-level {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 9px;
+}
+
+.edition-cubism .ed-level-steps {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.edition-cubism .ed-level-step {
+  display: block;
+  width: 15px;
+  height: calc(8px + var(--k, 0) * 2px);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  clip-path: polygon(0 0, 100% 0, 76% 100%, 0 100%);
+}
+
+.edition-cubism .ed-level-step:nth-child(2) { --k: 1; }
+.edition-cubism .ed-level-step:nth-child(3) { --k: 2; }
+.edition-cubism .ed-level-step:nth-child(4) { --k: 3; }
+.edition-cubism .ed-level-step:nth-child(5) { --k: 4; }
+
+.edition-cubism .ed-level-step.is-on {
+  background: var(--terra);
+}
+
+.edition-cubism .ed-facet--ink .ed-level-step.is-on {
+  background: var(--ochre);
+}
+
+.edition-cubism .ed-level-num {
+  font-size: 0.62rem;
+  opacity: 0.75;
+}
+
+/* ── III · Experience ─────────────────────────────────────────────────────── */
+.edition-cubism .ed-shard--g { top: 4%; left: 2%; width: 36%; height: 52%; }
+.edition-cubism .ed-shard--h { bottom: 2%; right: 0; width: 38%; height: 50%; }
+
+.edition-cubism .ed-exp-cards {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4svh;
+  margin-top: 14svh;
+  transform-style: preserve-3d;
+}
+
+.edition-cubism .ed-exp-wrap {
+  position: relative;
+  width: min(840px, 84%);
+}
+
+.edition-cubism .ed-exp-wrap--1 { align-self: flex-end; width: min(800px, 80%); }
+.edition-cubism .ed-exp-wrap--2 { align-self: flex-start; width: min(760px, 76%); }
+
+.edition-cubism .ed-period {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.edition-cubism .ed-role {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.7vw, 2.3rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.edition-cubism .ed-company {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  color: var(--terra);
+}
+
+.edition-cubism .ed-facet--ink .ed-company {
+  color: var(--ochre);
+}
+
+.edition-cubism .ed-summary {
+  margin: 0 0 12px;
+  padding: 8px 0;
+  border-top: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.edition-cubism .ed-highlights li {
+  position: relative;
+  padding: 4px 0 4px 20px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.edition-cubism .ed-highlights li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.66em;
+  width: 9px;
+  height: 9px;
+  background: var(--terra);
+  clip-path: polygon(0 0, 100% 25%, 70% 100%, 0 75%);
+}
+
+.edition-cubism .ed-facet--ink .ed-highlights li::before {
+  background: var(--ochre);
+}
+
+/* ── IV · Contact & footer ────────────────────────────────────────────────── */
+.edition-cubism .ed-shard--i { top: 5%; right: 3%; width: 36%; height: 56%; }
+.edition-cubism .ed-shard--j { bottom: 4%; left: 0; width: 34%; height: 46%; }
+
+.edition-cubism .ed-contact-cards {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2.5vw, 30px);
+  align-items: start;
+  margin-top: 16svh;
+  transform-style: preserve-3d;
+}
+
+.edition-cubism .ed-contact-wrap {
+  position: relative;
+}
+
+.edition-cubism .ed-contact-wrap--1 { margin-top: 7svh; }
+.edition-cubism .ed-contact-wrap--2 { margin-top: 2svh; }
+
+.edition-cubism .ed-contact-label {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.edition-cubism .ed-contact-value {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.7vw, 1.5rem);
+  font-weight: 900;
+  line-height: 1.2;
+  text-decoration: none;
+  border-bottom: 2px solid var(--terra);
+  overflow-wrap: anywhere;
+}
+
+.edition-cubism a.ed-contact-value:hover,
+.edition-cubism a.ed-contact-value:focus-visible {
+  color: var(--terra);
+  outline: none;
+}
+
+.edition-cubism .ed-facet--ink a.ed-contact-value:hover,
+.edition-cubism .ed-facet--ink a.ed-contact-value:focus-visible {
+  color: var(--ochre);
+}
+
+.edition-cubism .ed-footer-wrap {
+  top: 52%;
+  left: 16%;
+  width: min(640px, 68%);
+}
+
+.edition-cubism .ed-footer {
+  margin: 12px 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.1rem, 1.8vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* ── Print integrity ──────────────────────────────────────────────────────── */
+@media print {
+  .edition-cubism {
+    perspective: none;
+    background: #fff;
+    color: #1f2a44;
+  }
+  .edition-cubism .ed-canvas,
+  .edition-cubism .ed-shard,
+  .edition-cubism .ed-ground,
+  .edition-cubism .ed-scaffold-plane,
+  .edition-cubism .ed-wire-icon {
+    display: none;
+  }
+  .edition-cubism .ed-orbit,
+  .edition-cubism .ed-section,
+  .edition-cubism .ed-plane,
+  .edition-cubism .ed-section-mark,
+  .edition-cubism .ed-name-frag {
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+  .edition-cubism .ed-section {
+    min-height: 0;
+    padding: 12mm 0;
+    display: block;
+  }
+  .edition-cubism .ed-stage {
+    width: 100%;
+    min-height: 0;
+  }
+  .edition-cubism .ed-name-row,
+  .edition-cubism .ed-identity-wrap,
+  .edition-cubism .ed-section-mark,
+  .edition-cubism .ed-footer-wrap {
+    position: static;
+    width: auto;
+  }
+  .edition-cubism .ed-skill-cards,
+  .edition-cubism .ed-exp-cards,
+  .edition-cubism .ed-contact-cards {
+    display: block;
+    margin-top: 8mm;
+  }
+  .edition-cubism .ed-skill-wrap,
+  .edition-cubism .ed-exp-wrap,
+  .edition-cubism .ed-contact-wrap {
+    width: 100%;
+    margin: 0 0 6mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .edition-cubism .ed-facet-wrap,
+  .edition-cubism .ed-facet,
+  .edition-cubism .keep-together {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+/* ── Mobile: flatten orbit, stack facets ──────────────────────────────────── */
+@media (max-width: 800px) {
+  .edition-cubism {
+    perspective: 1400px;
+  }
+  .edition-cubism .ed-orbit {
+    transform: rotateY(calc(var(--p, 0) * 2deg - 1deg));
+  }
+  .edition-cubism .ed-section,
+  .edition-cubism .ed-experience,
+  .edition-cubism .ed-contact {
+    min-height: 0;
+    padding: 8svh 4vw 10svh;
+    display: block;
+    transform: rotateY(calc((1 - var(--near, 0)) * 1deg));
+  }
+  .edition-cubism .ed-stage {
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .edition-cubism .ed-ground,
+  .edition-cubism .ed-scaffold-plane,
+  .edition-cubism .ed-wire-icon {
+    display: none;
+  }
+  .edition-cubism .ed-shard {
+    display: none;
+  }
+  .edition-cubism .ed-shard--a,
+  .edition-cubism .ed-shard--b {
+    display: block;
+    position: absolute;
+    width: 60%;
+    height: 38%;
+    opacity: 0.24;
+    filter: none;
+    pointer-events: none;
+    transform: rotate(-8deg);
+  }
+  .edition-cubism .ed-shard--a { top: 10%; left: -10%; }
+  .edition-cubism .ed-shard--b { top: 6%; right: -12%; transform: rotate(7deg); }
+
+  .edition-cubism .ed-section-mark {
+    position: relative;
+    top: auto;
+    left: auto;
+    margin: 0 0 6px;
+    transform: none;
+  }
+  .edition-cubism .ed-name-row {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    padding: 0;
+    transform: none;
+  }
+  .edition-cubism .ed-name-cut {
+    font-size: clamp(2.2rem, 11vw, 4rem);
+  }
+  .edition-cubism .ed-name-frag {
+    transform: rotateZ(var(--rz));
+  }
+  .edition-cubism .ed-identity-wrap,
+  .edition-cubism .ed-skill-wrap,
+  .edition-cubism .ed-exp-wrap,
+  .edition-cubism .ed-exp-wrap--1,
+  .edition-cubism .ed-exp-wrap--2,
+  .edition-cubism .ed-contact-wrap,
+  .edition-cubism .ed-footer-wrap {
+    position: relative;
+    top: auto;
+    left: auto;
+    bottom: auto;
+    right: auto;
+    width: 100%;
+    margin: 0;
+    opacity: 1;
+    filter: drop-shadow(6px 6px 0 var(--black));
+    transform: none;
+  }
+  .edition-cubism .ed-skill-cards,
+  .edition-cubism .ed-exp-cards,
+  .edition-cubism .ed-contact-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    margin: 0;
+    padding: 0;
+    transform: none;
+  }
+}
+
+/* ── Reduced motion: neutralize transforms and decay ──────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .edition-cubism .ed-orbit,
+  .edition-cubism .ed-section,
+  .edition-cubism .ed-plane,
+  .edition-cubism .ed-name-frag,
+  .edition-cubism .ed-section-mark {
+    transform: none !important;
+    will-change: auto;
+  }
+  .edition-cubism .ed-shard,
+  .edition-cubism .ed-ground,
+  .edition-cubism .ed-scaffold-plane,
+  .edition-cubism .ed-wire-icon,
+  .edition-cubism .ed-facet-wrap {
+    opacity: 1 !important;
+    filter: none !important;
+  }
+  .edition-cubism .ed-facet-wrap {
+    filter: drop-shadow(7px 7px 0 var(--black)) !important;
+  }
+  .edition-cubism .ed-shard {
+    filter: drop-shadow(5px 5px 0 var(--black)) !important;
+  }
+}
