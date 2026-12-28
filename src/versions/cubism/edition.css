@@ -31,6 +31,96 @@
   overflow: clip;
 }
 
+/* ── Persistent left-hand section navigation (desktop) ───────────────────── */
+.ed-side-nav {
+  --ink: #1f2a44;
+  --terra: #c4552d;
+  --parchment-hi: #e6d7bc;
+  --font-display: Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  background: rgba(214, 195, 161, 0.92);
+  border-right: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-family: var(--font-mono);
+}
+
+.ed-side-nav-brand {
+  position: absolute;
+  top: 18px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--terra);
+}
+
+.ed-side-nav-btn {
+  appearance: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 76px;
+  border: 0;
+  border-top: 1px solid rgba(31, 42, 68, 0.28);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 260ms ease, color 260ms ease;
+}
+
+.ed-side-nav-btn:last-of-type {
+  border-bottom: 1px solid rgba(31, 42, 68, 0.28);
+}
+
+.ed-side-nav-btn:hover {
+  background: rgba(196, 85, 45, 0.16);
+}
+
+.ed-side-nav-btn.is-active {
+  background: var(--terra);
+  color: var(--parchment-hi);
+}
+
+.ed-side-nav-num {
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ed-side-nav-roman {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+
+.ed-side-nav-mark {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--ink);
+  transform-origin: center;
+  rotate: 45deg;
+}
+
 .edition-cubism .ed-canvas {
   position: absolute;
   inset: 0;
@@ -124,7 +214,7 @@
   height: 100svh;
   display: grid;
   place-items: center;
-  padding: 0 2vw;
+  padding: 0 2vw 0 72px;
   transform-style: preserve-3d;
   transform:
     translateZ(calc(var(--near, 0) * 80px * var(--dir-sec) - 90px))
@@ -539,7 +629,7 @@
 /* ── II · Skills: one large portrait + displaced feature crops ─────────────── */
 .edition-cubism .ed-shard--base { top: 4%; right: 2%; width: 49%; height: 92%; }
 .edition-cubism .ed-shard--eye {
-  top: 22%; right: 26%; width: 13%; height: 12%;
+  top: 29%; right: 31%; width: 13%; height: 12%;
 }
 .edition-cubism .ed-shard--ear {
   top: 34%; right: 38%; width: 12%; height: 18%;

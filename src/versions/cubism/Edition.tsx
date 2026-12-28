@@ -437,13 +437,51 @@ function Interstitial({ index, isMobile }: { index: 0 | 1 | 2; isMobile: boolean
 
 export default function Edition() {
   const isMobile = useIsMobile(800)
+  const [active, setActive] = useState(0)
   const ref = useSpatialScroll(
     isMobile ? { axis: 'y' } : { snapPages: 'sections', axis: 'y', snapDuration: 640 },
   )
   useLinger(ref, isMobile)
 
+  useEffect(() => {
+    if (isMobile) return
+    const onScroll = () => {
+      const vh = window.innerHeight || 1
+      const next = Math.min(3, Math.max(0, Math.round(window.scrollY / vh)))
+      setActive((prev) => (prev === next ? prev : next))
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [isMobile])
+
+  const jumpTo = (index: number) => {
+    window.scrollTo({ top: index * (window.innerHeight || 1), behavior: 'smooth' })
+  }
+
   return (
-    <div className="edition-root edition-cubism" ref={ref}>
+    <>
+      {!isMobile && (
+        <nav className="ed-side-nav" aria-label="Sections">
+          <span className="ed-side-nav-brand" aria-hidden="true">FACETS</span>
+          {ROMAN.map((roman, i) => (
+            <button
+              key={roman}
+              type="button"
+              className={i === active ? 'ed-side-nav-btn is-active' : 'ed-side-nav-btn'}
+              aria-current={i === active ? 'location' : undefined}
+              aria-label={`Section ${i + 1}`}
+              onClick={() => jumpTo(i)}
+            >
+              <span className="ed-side-nav-num">{String(i + 1).padStart(2, '0')}</span>
+              <span className="ed-side-nav-roman" aria-hidden="true">{roman}</span>
+            </button>
+          ))}
+          <span className="ed-side-nav-mark" aria-hidden="true" />
+        </nav>
+      )}
+
+      <div className="edition-root edition-cubism" ref={ref}>
       <div className="ed-canvas" aria-hidden="true">
         <div className="ed-canvas-weave" />
         <div className="ed-canvas-block ed-canvas-block--a" />
@@ -542,8 +580,8 @@ export default function Edition() {
             {/* Displaced crops of eye, ear and mouth, each on its own z plane and spin */}
             <Shard
               id="eye" cut="ed-cut-eye" src={IMAGES.purplePortrait} chop="cyan"
-              z="65px" swing="14deg" ry="18deg" rz="-14deg"
-              imgStyle={{ objectPosition: '50% 27%', transform: 'translate(80%, 0) scale(8)' }}
+              z="135px" swing="14deg" ry="18deg" rz="-14deg"
+              imgStyle={{ objectPosition: '50% 24%', transform: 'translate(78%, 0) scale(8)' }}
               from={{ x: '-280px', y: '-180px', z: '-340px' }}
             />
             <Shard
@@ -686,6 +724,7 @@ export default function Edition() {
           </div>
         </section>
       </div>
-    </div>
+      </div>
+    </>
   )
 }
