@@ -67,6 +67,15 @@
   - *Verification*: desktop + mobile (390×844) screenshots at snap landings + typecheck/lint/build.
   - *Commit*: `revise(M6): brutalist snap alignment, additive network relations, contrast and experience pacing`
 
+- [x] **M7: Cubism selected — viewport fitting, feature crops, self-drawing & mobile interstitials**
+  - [x] M7.1: Set Cubism as the root route; all four desktop sections sized to `100svh` so every section's information fits the viewport (Experience compacted into one contiguous card stack)
+  - [x] M7.2: Section 2 rebuilt around one large portrait with offset eye / enlarged ear / displaced mouth crops, each colour-chopped on its own z plane and spin
+  - [x] M7.3: Section 3 picture removed; flow line diagram draws itself on scroll behind the tight content stack
+  - [x] M7.4: Section 4 routing diagram split into four independent planes that drift, interact, and settle into registration
+  - [x] M7.5: Mobile snapping disabled; three interstitial sections inserted between informational sections with linger-triggered drift and transition elements
+  - *Verification*: desktop + 390×844 screenshots across all sections and interstitials; `npm run typecheck`, `npm run lint`, `npm run build`.
+  - *Commit*: `revise(M7): cubism viewport fit, feature crops, self-drawing diagram, split planes and mobile interstitials`
+
 ## 3. Parallelization Strategy
 
 - `[PARALLEL-CANDIDATE]` M2.1–M2.5 are independent React + CSS modules. Contract shared before launch: `resume` from `src/content/site.ts`, `useSpatialScroll` hook, `icons.tsx`, `img()` helper from `src/versions/shared/assets.ts`, and `.edition-root` wrapper class. No edition may edit shared files or other editions.

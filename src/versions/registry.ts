@@ -66,13 +66,15 @@ export function parseRoute(): Route {
   const params = new URLSearchParams(window.location.search)
   const v = params.get('v')
   if (v === '0' || v === 'legacy') return { kind: 'legacy' }
+  if (v === 'index') return { kind: 'index' }
   const found = EDITIONS.find((e) => e.id === v || e.number === v)
   if (found) return { kind: 'edition', id: found.id }
-  return { kind: 'index' }
+  // Cubism won the design tournament: it is the working CV at the root URL.
+  return { kind: 'edition', id: 'cubism' }
 }
 
 export function routeUrl(route: Route): string {
   const base = `${window.location.pathname}`
-  if (route.kind === 'index') return base
+  if (route.kind === 'index') return `${base}?v=index`
   return `${base}?v=${route.kind === 'legacy' ? '0' : route.id}`
 }

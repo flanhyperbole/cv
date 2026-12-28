@@ -120,38 +120,23 @@
   /* Stagger the reversal across sections so the middle never flattens uniformly. */
   --dir-sec: clamp(-1, calc(1 - 2 * var(--rev, 0) + var(--tilt) * 0.45), 1);
   position: relative;
-  min-height: 150svh;
+  min-height: 100svh;
+  height: 100svh;
   display: grid;
   place-items: center;
-  padding: 7svh 2vw;
+  padding: 0 2vw;
   transform-style: preserve-3d;
   transform:
-    translateZ(calc(var(--near, 0) * 100px * var(--dir-sec) - 120px))
+    translateZ(calc(var(--near, 0) * 80px * var(--dir-sec) - 90px))
     rotateY(calc(((1 - var(--near, 0)) * -9deg + var(--tilt) * 1.6deg) * var(--dir-sec)))
     rotateX(calc((1 - var(--near, 0)) * 4.5deg * var(--dir-sec)))
     rotateZ(calc((1 - var(--near, 0)) * -1.2deg * var(--dir-sec)));
 }
 
-.edition-cubism .ed-hero {
-  min-height: 100svh;
-}
-
-.edition-cubism .ed-hero-stage {
-  min-height: 94svh;
-}
-
-.edition-cubism .ed-experience {
-  min-height: 150svh;
-}
-
-.edition-cubism .ed-contact {
-  min-height: 140svh;
-}
-
 .edition-cubism .ed-stage {
   position: relative;
   width: min(1220px, 94vw);
-  min-height: min(940px, 104svh);
+  height: min(860px, 88svh);
   transform-style: preserve-3d;
 }
 
@@ -230,6 +215,13 @@
 }
 
 /* Colour-chopped facets of one source picture per section */
+.edition-cubism .ed-chop--base {
+  --chop-op: 0;
+}
+.edition-cubism .ed-chop--base img {
+  filter: contrast(1.04) saturate(0.92);
+}
+
 .edition-cubism .ed-chop--ochre {
   --chop-tint: #c9963f;
   --chop-op: 0.55;
@@ -272,6 +264,10 @@
 .edition-cubism .ed-cut-h { --cut: polygon(0 0, 92% 12%, 100% 76%, 62% 100%, 4% 90%); }
 .edition-cubism .ed-cut-i { --cut: polygon(0 10%, 90% 0, 100% 62%, 70% 100%, 0 82%); }
 .edition-cubism .ed-cut-j { --cut: polygon(14% 0, 100% 16%, 86% 100%, 0 88%, 0 28%); }
+.edition-cubism .ed-cut-base { --cut: polygon(4% 0, 100% 6%, 94% 96%, 14% 100%, 0 46%); }
+.edition-cubism .ed-cut-eye { --cut: polygon(0 12%, 88% 0, 100% 74%, 18% 100%); }
+.edition-cubism .ed-cut-ear { --cut: polygon(10% 0, 100% 10%, 86% 100%, 0 84%); }
+.edition-cubism .ed-cut-mouth { --cut: polygon(0 8%, 92% 0, 100% 86%, 8% 100%); }
 
 /* Construction lines and wireframe engineering glyphs */
 .edition-cubism .ed-scaffold-plane {
@@ -291,6 +287,16 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.edition-cubism .ed-draw-diagram {
+  --draw: clamp(0, calc((var(--near, 0) - 0.03) * 1.5), 1);
+}
+
+.edition-cubism .ed-draw-line {
+  --gate: clamp(0, calc((var(--draw) - var(--delay, 0)) * 2.4), 1);
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 * (1 - var(--gate)));
 }
 
 .edition-cubism .ed-wire-icon {
@@ -373,15 +379,15 @@
 
 .edition-cubism .ed-section-mark {
   position: absolute;
-  top: -7%;
-  left: 2%;
-  z-index: 6;
+  top: 6%;
+  left: 1%;
+  z-index: 10;
   display: flex;
   align-items: baseline;
   gap: 14px;
   margin: 0;
   color: var(--ink);
-  transform: translateZ(20px);
+  transform: translateZ(140px);
 }
 
 .edition-cubism .ed-section-word {
@@ -529,32 +535,40 @@
   font-weight: 700;
 }
 
-/* ── II · Skills ──────────────────────────────────────────────────────────── */
-.edition-cubism .ed-shard--e { top: 5%; right: 2%; width: 38%; height: 54%; }
-.edition-cubism .ed-shard--e img { object-position: 38% 26%; transform: scale(1.28) rotate(-4deg); }
-.edition-cubism .ed-shard--f { bottom: 8%; left: -2%; width: 36%; height: 48%; }
-.edition-cubism .ed-shard--f img { object-position: 62% 48%; transform: scale(1.55) rotate(6deg); }
+/* ── II · Skills: one large portrait + displaced feature crops ─────────────── */
+.edition-cubism .ed-shard--base { top: 4%; right: 2%; width: 49%; height: 92%; }
+.edition-cubism .ed-shard--eye {
+  top: 29%; right: 31%; width: 13%; height: 12%;
+}
+.edition-cubism .ed-shard--ear {
+  top: 30%; right: 36%; width: 12%; height: 18%;
+}
+.edition-cubism .ed-shard--mouth {
+  top: 58%; right: 15%; width: 20%; height: 17%;
+}
 
 .edition-cubism .ed-skill-cards {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 2.6vw, 34px);
-  align-items: start;
-  margin-top: 6svh;
-  padding: 0 1%;
+  position: absolute;
+  top: 9%;
+  left: 0;
+  width: 46%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   transform-style: preserve-3d;
 }
 
 .edition-cubism .ed-skill-wrap {
   position: relative;
+  width: 100%;
 }
 
-.edition-cubism .ed-skill-wrap--1 { margin-top: 4svh; }
-.edition-cubism .ed-skill-wrap--2 { margin-top: 2svh; }
+.edition-cubism .ed-skill-wrap .ed-facet {
+  padding: 14px 18px;
+}
 
 .edition-cubism .ed-category {
-  margin: 0 0 18px;
+  margin: 0 0 8px;
   font-family: var(--font-display);
   font-size: clamp(1.4rem, 2.1vw, 1.9rem);
   font-weight: 900;
@@ -575,7 +589,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 14px;
-  padding: 9px 0;
+  padding: 6px 0;
   border-top: 1px solid currentColor;
 }
 
@@ -622,28 +636,47 @@
   opacity: 0.75;
 }
 
-/* ── III · Experience ─────────────────────────────────────────────────────── */
-.edition-cubism .ed-shard--g { top: 4%; left: 2%; width: 36%; height: 52%; }
-.edition-cubism .ed-shard--g img { object-position: 48% 38%; transform: scale(1.3) rotate(-3deg); }
-.edition-cubism .ed-shard--h { bottom: 2%; right: 0; width: 38%; height: 50%; }
-.edition-cubism .ed-shard--h img { object-position: 58% 62%; transform: scale(1.65) rotate(5deg); }
+/* ── III · Experience: one tight content stack + self-drawing diagram ──────── */
+.edition-cubism .ed-scaffold-plane--exp {
+  display: block;
+  opacity: clamp(0.24, calc(0.34 + var(--near, 0) * 0.34), 0.68);
+}
 
 .edition-cubism .ed-exp-cards {
-  position: relative;
+  position: absolute;
+  top: 9.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(880px, 78%);
   display: flex;
   flex-direction: column;
-  gap: 2.5svh;
-  margin-top: 8svh;
+  gap: 6px;
   transform-style: preserve-3d;
 }
 
 .edition-cubism .ed-exp-wrap {
   position: relative;
-  width: min(740px, 74%);
+  width: 100%;
 }
 
-.edition-cubism .ed-exp-wrap--1 { align-self: flex-end; width: min(700px, 70%); }
-.edition-cubism .ed-exp-wrap--2 { align-self: flex-start; width: min(680px, 68%); }
+.edition-cubism .ed-exp-wrap .ed-facet {
+  padding: 9px 18px;
+}
+
+.edition-cubism .ed-exp-wrap .ed-role {
+  font-size: clamp(1.15rem, 1.8vw, 1.55rem);
+}
+
+.edition-cubism .ed-exp-wrap .ed-highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 3px 18px;
+}
+
+.edition-cubism .ed-exp-wrap .ed-highlights li {
+  font-size: 0.78rem;
+  line-height: 1.28;
+}
 
 .edition-cubism .ed-period {
   font-size: 0.72rem;
@@ -702,19 +735,34 @@
   background: var(--ochre);
 }
 
-/* ── IV · Contact & footer ────────────────────────────────────────────────── */
-.edition-cubism .ed-shard--i { top: 5%; right: 3%; width: 36%; height: 56%; }
-.edition-cubism .ed-shard--i img { object-position: 48% 28%; transform: scale(1.25) rotate(-5deg); }
-.edition-cubism .ed-shard--j { bottom: 4%; left: 0; width: 34%; height: 46%; }
-.edition-cubism .ed-shard--j img { object-position: 46% 70%; transform: scale(1.5) rotate(4deg); }
+/* ── IV · Contact: split diagram planes settling into registration ────────── */
+.edition-cubism .ed-diagram-part {
+  inset: 0;
+  z-index: 2;
+  color: var(--ink);
+  opacity: clamp(0.18, calc(0.22 + var(--near, 0) * 0.24), 0.46);
+  pointer-events: none;
+  /* Parts drift and rotate on separate planes, then settle as --near → 1 */
+  transform:
+    translate3d(
+      calc(var(--dx, 0px) * (1 - var(--near, 0)) * var(--dir-sec, 1)),
+      calc(var(--dy, 0px) * (1 - var(--near, 0)) * var(--dir-sec, 1)),
+      calc(var(--z, 0px) * (1 - var(--near, 0)))
+    )
+    rotateY(calc(var(--ry, 0deg) * (1 - var(--near, 0)) * var(--dir-sec, 1)))
+    rotateZ(calc(var(--rz, 0deg) * (1 - var(--near, 0)) * var(--dir-sec, 1)));
+}
 
 .edition-cubism .ed-contact-cards {
-  position: relative;
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1000px, 86%);
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 2.5vw, 30px);
+  grid-template-columns: 1.35fr 1fr 0.9fr;
+  gap: clamp(12px, 2vw, 24px);
   align-items: start;
-  margin-top: 10svh;
   transform-style: preserve-3d;
 }
 
@@ -722,8 +770,8 @@
   position: relative;
 }
 
-.edition-cubism .ed-contact-wrap--1 { margin-top: 7svh; }
-.edition-cubism .ed-contact-wrap--2 { margin-top: 2svh; }
+.edition-cubism .ed-contact-wrap--1 { margin-top: 4svh; }
+.edition-cubism .ed-contact-wrap--2 { margin-top: 1svh; }
 
 .edition-cubism .ed-contact-label {
   margin: 0 0 10px;
@@ -759,7 +807,7 @@
 }
 
 .edition-cubism .ed-footer-wrap {
-  top: 52%;
+  top: 66%;
   left: 16%;
   width: min(640px, 68%);
 }
@@ -846,12 +894,14 @@
   .edition-cubism .ed-experience,
   .edition-cubism .ed-contact {
     min-height: 0;
+    height: auto;
     padding: 8svh 4vw 10svh;
     display: block;
     transform: rotateY(calc((1 - var(--near, 0)) * 1deg));
   }
   .edition-cubism .ed-stage {
     width: 100%;
+    height: auto;
     min-height: 0;
     display: flex;
     flex-direction: column;
@@ -923,12 +973,91 @@
   .edition-cubism .ed-skill-cards,
   .edition-cubism .ed-exp-cards,
   .edition-cubism .ed-contact-cards {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
     display: flex;
     flex-direction: column;
     gap: 22px;
     margin: 0;
     padding: 0;
     transform: none;
+  }
+
+  /* ── Mobile interstitial transition sections ───────────────────────────── */
+  .edition-cubism .ed-interstitial {
+    position: relative;
+    min-height: 62svh;
+    overflow: hidden;
+    background: linear-gradient(160deg, rgba(201, 150, 63, 0.16), rgba(31, 42, 68, 0.08));
+    border-top: 1px solid rgba(31, 42, 68, 0.25);
+    border-bottom: 1px solid rgba(31, 42, 68, 0.25);
+  }
+
+  .edition-cubism .ed-interstitial .ed-scaffold,
+  .edition-cubism .ed-interstitial .ed-diagram-part {
+    height: 100%;
+  }
+
+  .edition-cubism .ed-interstitial .ed-diagram-part {
+    opacity: clamp(0.16, calc(0.18 + var(--near, 0) * 0.3), 0.48);
+  }
+
+  .edition-cubism .ed-interstitial-part {
+    position: absolute;
+    background-size: 420% auto;
+    background-repeat: no-repeat;
+    clip-path: var(--cut);
+    filter: drop-shadow(4px 4px 0 var(--black));
+    transform-origin: 50% 50%;
+  }
+
+  .edition-cubism .ed-interstitial-part::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--chop-tint, transparent);
+    opacity: var(--chop-op, 0);
+    mix-blend-mode: multiply;
+  }
+
+  .edition-cubism .ed-interstitial-part--eye {
+    top: 14%; right: 18%; width: 34%; height: 28%;
+    background-position: 34% 34%;
+    transform: rotate(-11deg);
+  }
+  .edition-cubism .ed-interstitial-part--ear {
+    top: 34%; left: 10%; width: 28%; height: 36%;
+    background-size: 520% auto;
+    background-position: 16% 40%;
+    transform: rotate(9deg);
+  }
+  .edition-cubism .ed-interstitial-part--mouth {
+    bottom: 8%; right: 8%; width: 40%; height: 30%;
+    background-size: 360% auto;
+    background-position: 48% 52%;
+    transform: rotate(-6deg);
+  }
+
+  @keyframes ed-linger-drift {
+    0% { transform: translate3d(-6px, 4px, 0) rotate(-1.6deg); }
+    100% { transform: translate3d(7px, -5px, 0) rotate(1.8deg); }
+  }
+
+  .edition-cubism .ed-interstitial.is-lingered .ed-interstitial-part,
+  .edition-cubism .ed-interstitial.is-lingered .ed-diagram-part {
+    animation: ed-linger-drift 5.5s ease-in-out infinite alternate;
+  }
+  .edition-cubism .ed-interstitial.is-lingered .ed-interstitial-part--ear,
+  .edition-cubism .ed-interstitial.is-lingered .ed-diagram-part--axes {
+    animation-duration: 6.8s;
+    animation-direction: alternate-reverse;
+  }
+  .edition-cubism .ed-interstitial.is-lingered .ed-interstitial-part--mouth,
+  .edition-cubism .ed-interstitial.is-lingered .ed-diagram-part--nodes {
+    animation-duration: 4.6s;
+    animation-delay: -1.2s;
   }
 }
 

@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties, type RefObject } from 'react'
 import { resume } from '../../content/site'
 import { IMAGES } from '../shared/assets'
 import { EngIcon, type EngIconName } from '../shared/icons'
@@ -17,6 +17,37 @@ const EXPERIENCE_ICONS: EngIconName[] = ['workflow', 'pipeline', 'merge']
 const CONTACT_ICONS: EngIconName[] = ['key', 'api', 'terminal']
 const ROMAN = ['I', 'II', 'III', 'IV']
 
+function useIsMobile(breakpoint = 800): boolean {
+  const [mobile, setMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia(`(max-width: ${breakpoint}px)`).matches : false,
+  )
+  useEffect(() => {
+    const mq = window.matchMedia(`(max-width: ${breakpoint}px)`)
+    const onChange = () => setMobile(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [breakpoint])
+  return mobile
+}
+
+/** Mobile interstitial drift: elements move gently only while lingered on. */
+function useLinger(rootRef: RefObject<HTMLDivElement | null>, active: boolean) {
+  useEffect(() => {
+    if (!active || !rootRef.current) return
+    const targets = Array.from(rootRef.current.querySelectorAll<HTMLElement>('[data-linger]'))
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          entry.target.classList.toggle('is-lingered', entry.isIntersecting)
+        }
+      },
+      { threshold: 0.45 },
+    )
+    targets.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [rootRef, active])
+}
+
 function Shard({
   id,
   cut,
@@ -26,6 +57,7 @@ function Shard({
   swing,
   ry,
   rz,
+  imgStyle,
 }: {
   id: string
   cut: string
@@ -35,6 +67,7 @@ function Shard({
   swing: string
   ry: string
   rz: string
+  imgStyle?: CSSProperties
 }) {
   return (
     <div
@@ -43,18 +76,37 @@ function Shard({
       aria-hidden="true"
     >
       <div className={`ed-shard-clip ${cut} ed-chop--${chop}`}>
-        <img src={src} alt="" />
+        <img src={src} alt="" style={imgStyle} />
       </div>
     </div>
   )
 }
 
+/** Props for self-drawing diagram geometry (pathLength normalises every shape to 100). */
+function drawProps(delay: number, draw: boolean) {
+  return draw
+    ? {
+        className: 'ed-draw-line',
+        pathLength: 100,
+        style: plane({ '--delay': delay.toFixed(2) }),
+      }
+    : {}
+}
+
 /** Diagrammatic engineering linework — orthographic, topology, flow and routing. */
-function Diagram({ variant, className }: { variant: 0 | 1 | 2 | 3; className: string }) {
+function Diagram({
+  variant,
+  className,
+  draw = false,
+}: {
+  variant: 0 | 1 | 2
+  className: string
+  draw?: boolean
+}) {
   const ticks = Array.from({ length: 23 }, (_, i) => i)
   return (
     <svg
-      className={className}
+      className={`${className}${draw ? ' ed-draw-diagram' : ''}`}
       viewBox="0 0 1200 900"
       preserveAspectRatio="none"
       fill="none"
@@ -62,8 +114,7 @@ function Diagram({ variant, className }: { variant: 0 | 1 | 2 | 3; className: st
       aria-hidden="true"
       focusable="false"
     >
-      {/* shared coordinate frame */}
-      <g strokeWidth="1.4">
+      <g strokeWidth="1.4" {...drawProps(0, draw)}>
         <line x1="60" y1="60" x2="1140" y2="60" />
         <line x1="60" y1="840" x2="1140" y2="840" />
         <line x1="60" y1="60" x2="60" y2="840" />
@@ -80,7 +131,6 @@ function Diagram({ variant, className }: { variant: 0 | 1 | 2 | 3; className: st
 
       {variant === 0 && (
         <>
-          {/* orthographic projection + dimensioned triangulation */}
           <g strokeWidth="1.4">
             <line x1="60" y1="450" x2="1140" y2="450" />
             <line x1="600" y1="60" x2="600" y2="840" />
@@ -110,7 +160,6 @@ function Diagram({ variant, className }: { variant: 0 | 1 | 2 | 3; className: st
 
       {variant === 1 && (
         <>
-          {/* dependency topology / bus routing */}
           <g strokeWidth="1.4">
             <line x1="180" y1="60" x2="180" y2="840" />
             <line x1="600" y1="60" x2="600" y2="840" />
@@ -144,61 +193,128 @@ function Diagram({ variant, className }: { variant: 0 | 1 | 2 | 3; className: st
 
       {variant === 2 && (
         <>
-          {/* phase flow / branch-merge schematic */}
           <g strokeWidth="1.4">
-            <path d="M120 220H400L460 280H740L800 220H1080" />
-            <path d="M120 450H280L340 390H860L920 450H1080" />
-            <path d="M120 680H400L460 620H740L800 680H1080" />
-            <line x1="280" y1="120" x2="280" y2="780" strokeDasharray="7 9" strokeWidth="0.9" />
-            <line x1="920" y1="120" x2="920" y2="780" strokeDasharray="7 9" strokeWidth="0.9" />
+            <path d="M120 220H400L460 280H740L800 220H1080" {...drawProps(0.08, draw)} />
+            <path d="M120 450H280L340 390H860L920 450H1080" {...drawProps(0.18, draw)} />
+            <path d="M120 680H400L460 620H740L800 680H1080" {...drawProps(0.28, draw)} />
+            <line
+              x1="280"
+              y1="120"
+              x2="280"
+              y2="780"
+              strokeDasharray="7 9"
+              strokeWidth="0.9"
+            />
+            <line
+              x1="920"
+              y1="120"
+              x2="920"
+              y2="780"
+              strokeDasharray="7 9"
+              strokeWidth="0.9"
+            />
           </g>
           <g strokeWidth="1.2">
-            <polygon points="600,150 650,200 600,250 550,200" />
-            <polygon points="600,650 650,700 600,750 550,700" />
-            <line x1="600" y1="250" x2="600" y2="390" />
-            <line x1="600" y1="510" x2="600" y2="650" />
-            <rect x="580" y="430" width="40" height="40" />
+            <polygon points="600,150 650,200 600,250 550,200" {...drawProps(0.38, draw)} />
+            <polygon points="600,650 650,700 600,750 550,700" {...drawProps(0.48, draw)} />
+            <line x1="600" y1="250" x2="600" y2="390" {...drawProps(0.44, draw)} />
+            <line x1="600" y1="510" x2="600" y2="650" {...drawProps(0.54, draw)} />
+            <rect x="580" y="430" width="40" height="40" {...drawProps(0.58, draw)} />
             <path d="M460 280V620M740 280V620" strokeDasharray="5 7" strokeWidth="0.9" />
           </g>
           <g strokeWidth="1.4">
-            {[220, 450, 680].map((y) => (
+            {[220, 450, 680].map((y, i) => (
               <g key={`port-${y}`}>
-                <rect x="110" y={y - 12} width="24" height="24" />
-                <rect x="1068" y={y - 12} width="24" height="24" />
+                <rect x="110" y={y - 12} width="24" height="24" {...drawProps(0.62 + i * 0.06, draw)} />
+                <rect x="1068" y={y - 12} width="24" height="24" {...drawProps(0.68 + i * 0.06, draw)} />
               </g>
             ))}
           </g>
         </>
       )}
-
-      {variant === 3 && (
-        <>
-          {/* isometric routing / terminal callouts */}
-          <g strokeWidth="1.4">
-            <line x1="120" y1="760" x2="600" y2="140" />
-            <line x1="600" y1="140" x2="1080" y2="760" />
-            <line x1="120" y1="760" x2="1080" y2="760" />
-            <circle cx="600" cy="450" r="180" />
-            <circle cx="600" cy="450" r="280" strokeDasharray="8 10" strokeWidth="0.9" />
-          </g>
-          <g strokeWidth="0.9" strokeDasharray="6 8">
-            <line x1="600" y1="60" x2="600" y2="840" />
-            <line x1="60" y1="450" x2="1140" y2="450" />
-            <path d="M240 240H960M240 660H960" />
-          </g>
-          <g strokeWidth="1.2">
-            <path d="M360 595V360H840V595" />
-            <path d="M600 450L840 360M600 450L360 595" />
-            <rect x="350" y="350" width="20" height="20" />
-            <rect x="830" y="350" width="20" height="20" />
-            <rect x="350" y="585" width="20" height="20" />
-            <rect x="830" y="585" width="20" height="20" />
-            <rect x="590" y="440" width="20" height="20" />
-            <path d="M600 270v40M600 590v40M420 450h40M740 450h40" />
-          </g>
-        </>
-      )}
     </svg>
+  )
+}
+
+/** Section 4: the routing diagram is broken into separate planes that settle on approach. */
+function SplitDiagram({ className }: { className: string }) {
+  const layers: {
+    id: string
+    vars: Record<string, string>
+    content: React.ReactNode
+  }[] = [
+    {
+      id: 'frame',
+      vars: { '--z': '-70px', '--dx': '-70px', '--dy': '-40px', '--ry': '16deg', '--rz': '-9deg', '--swing': '14deg' },
+      content: (
+        <>
+          <circle cx="600" cy="450" r="180" />
+          <circle cx="600" cy="450" r="280" strokeDasharray="8 10" strokeWidth="0.9" />
+        </>
+      ),
+    },
+    {
+      id: 'axes',
+      vars: { '--z': '-20px', '--dx': '90px', '--dy': '-55px', '--ry': '-18deg', '--rz': '11deg', '--swing': '12deg' },
+      content: (
+        <>
+          <line x1="120" y1="760" x2="600" y2="140" />
+          <line x1="600" y1="140" x2="1080" y2="760" />
+          <line x1="120" y1="760" x2="1080" y2="760" />
+          <line x1="600" y1="60" x2="600" y2="840" strokeDasharray="6 8" strokeWidth="0.9" />
+          <line x1="60" y1="450" x2="1140" y2="450" strokeDasharray="6 8" strokeWidth="0.9" />
+        </>
+      ),
+    },
+    {
+      id: 'routing',
+      vars: { '--z': '35px', '--dx': '-60px', '--dy': '75px', '--ry': '12deg', '--rz': '-14deg', '--swing': '18deg' },
+      content: (
+        <>
+          <path d="M360 595V360H840V595" strokeWidth="1.2" />
+          <path d="M600 450L840 360M600 450L360 595" strokeWidth="1.2" />
+          <path d="M240 240H960M240 660H960" strokeDasharray="6 8" strokeWidth="0.9" />
+        </>
+      ),
+    },
+    {
+      id: 'nodes',
+      vars: { '--z': '85px', '--dx': '50px', '--dy': '45px', '--ry': '-14deg', '--rz': '8deg', '--swing': '20deg' },
+      content: (
+        <g strokeWidth="1.2">
+          <rect x="350" y="350" width="20" height="20" />
+          <rect x="830" y="350" width="20" height="20" />
+          <rect x="350" y="585" width="20" height="20" />
+          <rect x="830" y="585" width="20" height="20" />
+          <rect x="590" y="440" width="20" height="20" />
+          <path d="M600 270v40M600 590v40M420 450h40M740 450h40" />
+        </g>
+      ),
+    },
+  ]
+
+  return (
+    <>
+      {layers.map((layer) => (
+        <div
+          key={layer.id}
+          className={`ed-plane ed-diagram-part ed-diagram-part--${layer.id}`}
+          style={plane(layer.vars)}
+          aria-hidden="true"
+        >
+          <svg
+            className={className}
+            viewBox="0 0 1200 900"
+            preserveAspectRatio="none"
+            fill="none"
+            stroke="currentColor"
+            focusable="false"
+          >
+            <g strokeWidth="1.4">{layer.content}</g>
+          </svg>
+        </div>
+      ))}
+    </>
   )
 }
 
@@ -215,8 +331,49 @@ function LevelGlyph({ level }: { level: number }) {
   )
 }
 
+/** Mobile-only transitional sections between the four informational sections. */
+function Interstitial({ index, isMobile }: { index: 0 | 1 | 2; isMobile: boolean }) {
+  if (!isMobile) return null
+  return (
+    <section
+      className={`ed-interstitial ed-interstitial--${index}`}
+      data-space-section
+      data-linger
+      aria-hidden="true"
+    >
+      {index === 0 && (
+        <>
+          <div
+            className="ed-interstitial-part ed-interstitial-part--eye ed-cut-eye ed-chop--cyan"
+            style={{ backgroundImage: `url(${IMAGES.purplePortrait})` }}
+          />
+          <div
+            className="ed-interstitial-part ed-interstitial-part--ear ed-cut-ear ed-chop--terra"
+            style={{ backgroundImage: `url(${IMAGES.purplePortrait})` }}
+          />
+          <div
+            className="ed-interstitial-part ed-interstitial-part--mouth ed-cut-mouth ed-chop--ochre"
+            style={{ backgroundImage: `url(${IMAGES.purplePortrait})` }}
+          />
+        </>
+      )}
+      {index === 1 && (
+        <>
+          <Diagram variant={2} className="ed-scaffold ed-interstitial-draw" draw />
+          <SplitDiagram className="ed-scaffold" />
+        </>
+      )}
+      {index === 2 && <SplitDiagram className="ed-scaffold" />}
+    </section>
+  )
+}
+
 export default function Edition() {
-  const ref = useSpatialScroll({ snapPages: 'sections', snapDuration: 720 })
+  const isMobile = useIsMobile(800)
+  const ref = useSpatialScroll(
+    isMobile ? { axis: 'y' } : { snapPages: 'sections', axis: 'y', snapDuration: 640 },
+  )
+  useLinger(ref, isMobile)
 
   return (
     <div className="edition-root edition-cubism" ref={ref}>
@@ -267,7 +424,7 @@ export default function Edition() {
                   className={`ed-name-frag ed-name-frag--${i}`}
                   style={plane({ '--z': `${140 + i * 10}px`, '--swing': '1deg' })}
                 >
-                  <span className="ed-name-cut ed-cut-name">{fragment === ' ' ? '\u00a0' : fragment.toUpperCase()}</span>
+                  <span className="ed-name-cut ed-cut-name">{fragment}</span>
                 </span>
               ))}
             </h1>
@@ -295,7 +452,9 @@ export default function Edition() {
           </div>
         </section>
 
-        {/* ── II · Skills ─────────────────────────────────────────── */}
+        <Interstitial index={0} isMobile={isMobile} />
+
+        {/* ── II · Skills: one large portrait with displaced feature crops ── */}
         <section
           className="ed-section ed-skills"
           data-space-section
@@ -307,14 +466,31 @@ export default function Edition() {
               <span className="ed-section-word">Skills</span>
             </h2>
 
-            <Shard id="e" cut="ed-cut-e" src={IMAGES.purplePortrait} chop="terra" z="-80px" swing="7deg" ry="9deg" rz="-8deg" />
-            <Shard id="f" cut="ed-cut-f" src={IMAGES.purplePortrait} chop="cyan" z="-60px" swing="8deg" ry="-8deg" rz="6deg" />
-
-            <div className="ed-plane ed-scaffold-plane ed-scaffold-plane--skills" style={plane({ '--z': '-10px', '--swing': '3deg' })} aria-hidden="true">
+            <div className="ed-plane ed-scaffold-plane ed-scaffold-plane--skills" style={plane({ '--z': '-30px', '--swing': '3deg' })} aria-hidden="true">
               <Diagram variant={1} className="ed-scaffold" />
             </div>
-            <div className="ed-plane ed-wire-icon ed-wire-icon--cpu" style={plane({ '--z': '10px', '--swing': '4deg' })} aria-hidden="true">
-              <EngIcon name="cpu" size={160} strokeWidth={0.75} />
+
+            {/* One large source picture */}
+            <Shard id="base" cut="ed-cut-base" src={IMAGES.purplePortrait} chop="base" z="-10px" swing="5deg" ry="-8deg" rz="-2deg" />
+            {/* Displaced crops of eye, ear and mouth, each on its own z plane and spin */}
+            <Shard
+              id="eye" cut="ed-cut-eye" src={IMAGES.purplePortrait} chop="cyan"
+              z="65px" swing="14deg" ry="18deg" rz="-14deg"
+              imgStyle={{ objectPosition: '40% 35%', transform: 'scale(5.5) translate(4%, 3%)' }}
+            />
+            <Shard
+              id="ear" cut="ed-cut-ear" src={IMAGES.purplePortrait} chop="terra"
+              z="95px" swing="18deg" ry="-16deg" rz="11deg"
+              imgStyle={{ objectPosition: '17% 38%', transform: 'scale(4.8) translate(-4%, 3%)' }}
+            />
+            <Shard
+              id="mouth" cut="ed-cut-mouth" src={IMAGES.purplePortrait} chop="ochre"
+              z="125px" swing="22deg" ry="10deg" rz="-9deg"
+              imgStyle={{ objectPosition: '48% 48%', transform: 'scale(3.1) translate(10%, 8%)' }}
+            />
+
+            <div className="ed-plane ed-wire-icon ed-wire-icon--cpu" style={plane({ '--z': '140px', '--swing': '4deg' })} aria-hidden="true">
+              <EngIcon name="cpu" size={130} strokeWidth={0.75} />
             </div>
 
             <div className="ed-skill-cards">
@@ -327,14 +503,14 @@ export default function Edition() {
                   <div className={`ed-facet ed-facet--${gi === 1 ? 'ink' : 'parchment'} ed-cut-card keep-together`}>
                     <div className="ed-facet-head">
                       <span className="ed-num">0{gi + 2}</span>
-                      <EngIcon name={SKILL_ICONS[gi % SKILL_ICONS.length]} size={38} strokeWidth={1.1} aria-hidden="true" />
+                      <EngIcon name={SKILL_ICONS[gi % SKILL_ICONS.length]} size={32} strokeWidth={1.1} aria-hidden="true" />
                     </div>
                     <h3 className="ed-category">{group.category}</h3>
                     <ul className="ed-skill-list">
                       {group.skills.map((skill, si) => (
                         <li className="ed-skill-row" key={`${skill.name}-${si}`}>
                           <span className="ed-skill-name">{skill.name}</span>
-                          <LevelGlyph level={skill.level ?? 1} />
+                          <LevelGlyph level={skill.level ?? 0} />
                         </li>
                       ))}
                     </ul>
@@ -345,7 +521,9 @@ export default function Edition() {
           </div>
         </section>
 
-        {/* ── III · Experience ────────────────────────────────────── */}
+        <Interstitial index={1} isMobile={isMobile} />
+
+        {/* ── III · Experience: content only, self-drawing line diagram ── */}
         <section
           className="ed-section ed-experience"
           data-space-section
@@ -357,14 +535,8 @@ export default function Edition() {
               <span className="ed-section-word">Experience</span>
             </h2>
 
-            <Shard id="g" cut="ed-cut-g" src={IMAGES.purplePortrait} chop="ochre" z="-90px" swing="7deg" ry="8deg" rz="7deg" />
-            <Shard id="h" cut="ed-cut-h" src={IMAGES.purplePortrait} chop="ink" z="-65px" swing="8deg" ry="-10deg" rz="-5deg" />
-
-            <div className="ed-plane ed-scaffold-plane ed-scaffold-plane--exp" style={plane({ '--z': '-15px', '--swing': '3deg' })} aria-hidden="true">
-              <Diagram variant={2} className="ed-scaffold" />
-            </div>
-            <div className="ed-plane ed-wire-icon ed-wire-icon--merge" style={plane({ '--z': '12px', '--swing': '4deg' })} aria-hidden="true">
-              <EngIcon name="merge" size={170} strokeWidth={0.75} />
+            <div className="ed-plane ed-scaffold-plane ed-scaffold-plane--exp" style={plane({ '--z': '-40px', '--swing': '2deg' })} aria-hidden="true">
+              <Diagram variant={2} className="ed-scaffold ed-exp-draw" draw />
             </div>
 
             <div className="ed-exp-cards">
@@ -372,13 +544,13 @@ export default function Edition() {
                 <div
                   key={`${item.company}-${ei}`}
                   className={`ed-plane ed-facet-wrap ed-exp-wrap ed-exp-wrap--${ei}`}
-                  style={plane({ '--z': `${90 + ei * 20}px`, '--swing': '1.4deg', '--rz': `${[1.5, -1.8, 1.2][ei]}deg` })}
+                  style={plane({ '--z': `${90 + ei * 18}px`, '--swing': '1.4deg' })}
                 >
-                  <div className={`ed-facet ed-facet--${ei === 1 ? 'ink' : 'parchment'} ed-cut-trap keep-together`}>
+                  <div className={`ed-facet ed-facet--${ei === 1 ? 'ink' : 'parchment'} ed-cut-card keep-together`}>
                     <div className="ed-facet-head">
                       <span className="ed-num">0{ei + 5}</span>
                       <span className="ed-period">{item.period}</span>
-                      <EngIcon name={EXPERIENCE_ICONS[ei % EXPERIENCE_ICONS.length]} size={34} strokeWidth={1.1} aria-hidden="true" />
+                      <EngIcon name={EXPERIENCE_ICONS[ei % EXPERIENCE_ICONS.length]} size={30} strokeWidth={1.1} aria-hidden="true" />
                     </div>
                     <h3 className="ed-role">{item.role}</h3>
                     <p className="ed-company">{item.company}</p>
@@ -395,7 +567,9 @@ export default function Edition() {
           </div>
         </section>
 
-        {/* ── IV · Contact ────────────────────────────────────────── */}
+        <Interstitial index={2} isMobile={isMobile} />
+
+        {/* ── IV · Contact: routing diagram parts interact then settle ── */}
         <section
           className="ed-section ed-contact"
           data-space-section
@@ -407,12 +581,7 @@ export default function Edition() {
               <span className="ed-section-word">Contact</span>
             </h2>
 
-            <Shard id="i" cut="ed-cut-i" src={IMAGES.mudPortrait} chop="terra" z="-75px" swing="7deg" ry="9deg" rz="-7deg" />
-            <Shard id="j" cut="ed-cut-j" src={IMAGES.mudPortrait} chop="cyan" z="-50px" swing="8deg" ry="-9deg" rz="8deg" />
-
-            <div className="ed-plane ed-scaffold-plane ed-scaffold-plane--contact" style={plane({ '--z': '-8px', '--swing': '3deg' })} aria-hidden="true">
-              <Diagram variant={3} className="ed-scaffold" />
-            </div>
+            <SplitDiagram className="ed-scaffold" />
 
             <div className="ed-contact-cards">
               {resume.contact.map((entry, ci) => (
@@ -424,7 +593,7 @@ export default function Edition() {
                   <div className={`ed-facet ed-facet--${ci === 1 ? 'ink' : 'parchment'} ed-cut-contact keep-together`}>
                     <div className="ed-facet-head">
                       <span className="ed-num">{String(ci + 8).padStart(2, '0')}</span>
-                      <EngIcon name={CONTACT_ICONS[ci % CONTACT_ICONS.length]} size={32} strokeWidth={1.1} aria-hidden="true" />
+                      <EngIcon name={CONTACT_ICONS[ci % CONTACT_ICONS.length]} size={30} strokeWidth={1.1} aria-hidden="true" />
                     </div>
                     <p className="ed-contact-label">{entry.label}</p>
                     {entry.href ? (

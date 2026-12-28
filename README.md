@@ -1,10 +1,12 @@
-# Developer CV — Five Editions
+# Developer CV — Five Editions · Cubism Selected
 
-Five experimental redesigns of the same CV, built for side-by-side review and later recombination. All five render the exact content in `src/content/site.ts`; only layout, typography, imagery treatment, and scroll-space motion change.
+Five experimental redesigns of the same CV, built for side-by-side review. All five render the exact content in `src/content/site.ts`; only layout, typography, imagery treatment, and scroll-space motion change.
+
+**Cubism (`FACETS`) won the design tournament and is now the working CV at `/`.** The other editions remain available for reference via the switcher or `?v=index`.
 
 ## Reviewing the editions
 
-Open `/` (or `?v=index`) for the five-card overview. Use the bottom-right switcher or keys `1`–`5` to jump between editions, `0` for the original Three.js tile-flip CV, `I` for the index, and `×` (or `?clean=1`) to hide the review chrome.
+Open `/` for the working Cubism CV, or `?v=index` for the five-card overview. Use the bottom-right switcher or keys `1`–`5` to jump between editions, `0` for the original Three.js tile-flip CV, `I` for the index, and `×` (or `?clean=1`) to hide the review chrome.
 
 | Key | URL | Approach | Spatial experiment |
 | --- | --- | --- | --- |
