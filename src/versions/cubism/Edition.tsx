@@ -13,7 +13,6 @@ function plane(vars: Record<string, string | number>): CSSProperties {
 const nameFragments = resume.name.trim().split(/\s+/).map((word) => word.toUpperCase())
 
 const SKILL_ICONS: EngIconName[] = ['brackets', 'database', 'layers']
-const EXPERIENCE_ICONS: EngIconName[] = ['workflow', 'pipeline', 'merge']
 const CONTACT_ICONS: EngIconName[] = ['key', 'api', 'terminal']
 const ROMAN = ['I', 'II', 'III', 'IV']
 
@@ -58,6 +57,7 @@ function Shard({
   ry,
   rz,
   imgStyle,
+  from,
 }: {
   id: string
   cut: string
@@ -68,11 +68,24 @@ function Shard({
   ry: string
   rz: string
   imgStyle?: CSSProperties
+  from?: { x: string; y: string; z: string }
 }) {
   return (
     <div
-      className={`ed-plane ed-shard ed-shard--${id}`}
-      style={plane({ '--z': z, '--swing': swing, '--ry': ry, '--rz': rz })}
+      className={`ed-plane ed-shard ed-shard--${id}${from ? ' ed-crop' : ''}`}
+      style={plane(
+        from
+          ? {
+              '--z': z,
+              '--swing': swing,
+              '--ry': ry,
+              '--rz': rz,
+              '--fx': from.x,
+              '--fy': from.y,
+              '--fz': from.z,
+            }
+          : { '--z': z, '--swing': swing, '--ry': ry, '--rz': rz },
+      )}
       aria-hidden="true"
     >
       <div className={`ed-shard-clip ${cut} ed-chop--${chop}`}>
@@ -331,6 +344,61 @@ function LevelGlyph({ level }: { level: number }) {
   )
 }
 
+/** Interstitial 2: overlapping squares, isometric cubes and a tesseract projection. */
+function HypercubeDiagram() {
+  return (
+    <div className="ed-hypercube" aria-hidden="true">
+      <svg className="ed-hypercube-svg ed-hypercube-svg--squares" viewBox="0 0 600 600" fill="none" stroke="currentColor">
+        <rect x="70" y="70" width="300" height="300" strokeWidth="1.6" />
+        <rect x="150" y="130" width="300" height="300" strokeWidth="1.2" strokeDasharray="7 9" />
+        <rect x="230" y="200" width="300" height="300" strokeWidth="1.6" />
+        <rect x="195" y="165" width="170" height="170" strokeWidth="1" strokeDasharray="4 6" />
+      </svg>
+      <svg className="ed-hypercube-svg ed-hypercube-svg--cubes" viewBox="0 0 600 600" fill="none" stroke="currentColor">
+        <g strokeWidth="1.6">
+          <polygon points="180,90 310,165 310,315 180,390 50,315 50,165" />
+          <path d="M180 90V240M50 165l130 75 130-75M180 240v150" />
+          <polygon points="420,240 520,298 520,414 420,472 320,414 320,298" strokeWidth="1.2" />
+          <path d="M420 240v117M320 298l100 59 100-59M420 355v117" />
+        </g>
+      </svg>
+      <svg className="ed-hypercube-svg ed-hypercube-svg--tesseract" viewBox="0 0 600 600" fill="none" stroke="currentColor">
+        <g strokeWidth="1.6">
+          <rect x="120" y="120" width="360" height="360" />
+          <rect x="195" y="195" width="210" height="210" />
+          <path d="M120 120l75 75M480 120l-75 75M120 480l75-75M480 480l-75-75" />
+          <rect x="255" y="255" width="90" height="90" strokeWidth="1" strokeDasharray="5 7" />
+          <path d="M195 195l60 60M405 195l-60 60M195 405l60-60M405 405l-60-60" />
+        </g>
+      </svg>
+    </div>
+  )
+}
+
+/** Interstitial 3: circle, triangle and line rhombus rotating at distinct speeds. */
+function RotatingGeometry() {
+  return (
+    <div className="ed-rotating-geo" aria-hidden="true">
+      <svg className="ed-geo-part ed-geo-part--circle" viewBox="0 0 400 400" fill="none" stroke="currentColor">
+        <circle cx="200" cy="200" r="150" strokeWidth="1.6" />
+        <circle cx="200" cy="200" r="118" strokeWidth="1" strokeDasharray="6 9" />
+        <path d="M200 20v34M200 346v34M20 200h34M346 200h34" strokeWidth="1.4" />
+        <circle cx="200" cy="200" r="14" strokeWidth="1.4" />
+      </svg>
+      <svg className="ed-geo-part ed-geo-part--triangle" viewBox="0 0 400 400" fill="none" stroke="currentColor">
+        <polygon points="200,40 355,320 45,320" strokeWidth="1.6" />
+        <polygon points="200,115 300,290 100,290" strokeWidth="1" strokeDasharray="6 8" />
+        <path d="M200 40v280M45 320l310-280M355 320L90 40" strokeWidth="0.9" opacity="0.6" />
+      </svg>
+      <svg className="ed-geo-part ed-geo-part--rhombus" viewBox="0 0 400 400" fill="none" stroke="currentColor">
+        <polygon points="200,55 340,200 200,345 60,200" strokeWidth="1.6" />
+        <polygon points="200,110 285,200 200,290 115,200" strokeWidth="1.2" />
+        <path d="M60 200h280M200 55v290" strokeWidth="0.9" strokeDasharray="5 7" />
+      </svg>
+    </div>
+  )
+}
+
 /** Mobile-only transitional sections between the four informational sections. */
 function Interstitial({ index, isMobile }: { index: 0 | 1 | 2; isMobile: boolean }) {
   if (!isMobile) return null
@@ -343,6 +411,10 @@ function Interstitial({ index, isMobile }: { index: 0 | 1 | 2; isMobile: boolean
     >
       {index === 0 && (
         <>
+          <div
+            className="ed-interstitial-base"
+            style={{ backgroundImage: `url(${IMAGES.purplePortrait})` }}
+          />
           <div
             className="ed-interstitial-part ed-interstitial-part--eye ed-cut-eye ed-chop--cyan"
             style={{ backgroundImage: `url(${IMAGES.purplePortrait})` }}
@@ -357,13 +429,8 @@ function Interstitial({ index, isMobile }: { index: 0 | 1 | 2; isMobile: boolean
           />
         </>
       )}
-      {index === 1 && (
-        <>
-          <Diagram variant={2} className="ed-scaffold ed-interstitial-draw" draw />
-          <SplitDiagram className="ed-scaffold" />
-        </>
-      )}
-      {index === 2 && <SplitDiagram className="ed-scaffold" />}
+      {index === 1 && <HypercubeDiagram />}
+      {index === 2 && <RotatingGeometry />}
     </section>
   )
 }
@@ -476,17 +543,20 @@ export default function Edition() {
             <Shard
               id="eye" cut="ed-cut-eye" src={IMAGES.purplePortrait} chop="cyan"
               z="65px" swing="14deg" ry="18deg" rz="-14deg"
-              imgStyle={{ objectPosition: '40% 35%', transform: 'scale(5.5) translate(4%, 3%)' }}
+              imgStyle={{ objectPosition: '50% 27%', transform: 'translate(80%, 0) scale(8)' }}
+              from={{ x: '-280px', y: '-180px', z: '-340px' }}
             />
             <Shard
               id="ear" cut="ed-cut-ear" src={IMAGES.purplePortrait} chop="terra"
               z="95px" swing="18deg" ry="-16deg" rz="11deg"
-              imgStyle={{ objectPosition: '17% 38%', transform: 'scale(4.8) translate(-4%, 3%)' }}
+              imgStyle={{ objectPosition: '50% 15%', transform: 'translate(168%, 0) scale(6)' }}
+              from={{ x: '240px', y: '150px', z: '-280px' }}
             />
             <Shard
               id="mouth" cut="ed-cut-mouth" src={IMAGES.purplePortrait} chop="ochre"
               z="125px" swing="22deg" ry="10deg" rz="-9deg"
-              imgStyle={{ objectPosition: '48% 48%', transform: 'scale(3.1) translate(10%, 8%)' }}
+              imgStyle={{ objectPosition: '50% 48%', transform: 'translate(3%, 4%) scale(3)' }}
+              from={{ x: '-200px', y: '280px', z: '-380px' }}
             />
 
             <div className="ed-plane ed-wire-icon ed-wire-icon--cpu" style={plane({ '--z': '140px', '--swing': '4deg' })} aria-hidden="true">
@@ -546,11 +616,10 @@ export default function Edition() {
                   className={`ed-plane ed-facet-wrap ed-exp-wrap ed-exp-wrap--${ei}`}
                   style={plane({ '--z': `${90 + ei * 18}px`, '--swing': '1.4deg' })}
                 >
-                  <div className={`ed-facet ed-facet--${ei === 1 ? 'ink' : 'parchment'} ed-cut-card keep-together`}>
+                  <div className={`ed-facet ed-facet--${ei === 1 ? 'ink' : 'parchment'} ed-cut-exp keep-together`}>
                     <div className="ed-facet-head">
                       <span className="ed-num">0{ei + 5}</span>
                       <span className="ed-period">{item.period}</span>
-                      <EngIcon name={EXPERIENCE_ICONS[ei % EXPERIENCE_ICONS.length]} size={30} strokeWidth={1.1} aria-hidden="true" />
                     </div>
                     <h3 className="ed-role">{item.role}</h3>
                     <p className="ed-company">{item.company}</p>

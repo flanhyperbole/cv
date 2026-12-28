@@ -347,6 +347,7 @@
 .edition-cubism .ed-cut-trap { --cut: polygon(7% 0, 100% 0, 93% 100%, 0 100%, 0 10%); }
 .edition-cubism .ed-cut-contact { --cut: polygon(0 0, 100% 5%, 94% 100%, 0 92%); }
 .edition-cubism .ed-cut-footer { --cut: polygon(3% 0, 100% 0, 96% 100%, 0 100%); }
+.edition-cubism .ed-cut-exp { --cut: polygon(0 0, 96% 0, 100% 8%, 100% 100%, 0 100%); }
 
 .edition-cubism .ed-facet-index,
 .edition-cubism .ed-facet-head {
@@ -538,13 +539,25 @@
 /* ── II · Skills: one large portrait + displaced feature crops ─────────────── */
 .edition-cubism .ed-shard--base { top: 4%; right: 2%; width: 49%; height: 92%; }
 .edition-cubism .ed-shard--eye {
-  top: 29%; right: 31%; width: 13%; height: 12%;
+  top: 22%; right: 26%; width: 13%; height: 12%;
 }
 .edition-cubism .ed-shard--ear {
-  top: 30%; right: 36%; width: 12%; height: 18%;
+  top: 34%; right: 38%; width: 12%; height: 18%;
 }
 .edition-cubism .ed-shard--mouth {
   top: 58%; right: 15%; width: 20%; height: 17%;
+}
+
+/* Crops fly in from distant offsets as the section approaches, then settle */
+.edition-cubism .ed-crop {
+  transform:
+    translate3d(
+      calc(var(--fx, 0px) * (1 - var(--near, 0))),
+      calc(var(--fy, 0px) * (1 - var(--near, 0))),
+      calc(var(--z) + var(--fz, -260px) * (1 - var(--near, 0)))
+    )
+    rotateY(calc((var(--ry) + (1 - var(--near, 0)) * var(--swing)) * var(--dir-sec, var(--dir))))
+    rotateZ(calc((var(--rz) + (1 - var(--near, 0)) * 26deg) * var(--dir-sec, var(--dir))));
 }
 
 .edition-cubism .ed-skill-cards {
@@ -650,7 +663,7 @@
   width: min(880px, 78%);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 12px;
   transform-style: preserve-3d;
 }
 
@@ -737,20 +750,22 @@
 
 /* ── IV · Contact: split diagram planes settling into registration ────────── */
 .edition-cubism .ed-diagram-part {
+  --settle: clamp(0, calc((var(--near, 0) - 0.22) / 0.78), 1);
   inset: 0;
   z-index: 2;
   color: var(--ink);
   opacity: clamp(0.18, calc(0.22 + var(--near, 0) * 0.24), 0.46);
   pointer-events: none;
-  /* Parts drift and rotate on separate planes, then settle as --near → 1 */
+  /* Parts rotate on separate planes and finish settling AFTER scroll stops */
   transform:
     translate3d(
-      calc(var(--dx, 0px) * (1 - var(--near, 0)) * var(--dir-sec, 1)),
-      calc(var(--dy, 0px) * (1 - var(--near, 0)) * var(--dir-sec, 1)),
-      calc(var(--z, 0px) * (1 - var(--near, 0)))
+      calc(var(--dx, 0px) * (1 - var(--settle)) * var(--dir-sec, 1)),
+      calc(var(--dy, 0px) * (1 - var(--settle)) * var(--dir-sec, 1)),
+      calc(var(--z, 0px) * (1 - var(--settle)))
     )
-    rotateY(calc(var(--ry, 0deg) * (1 - var(--near, 0)) * var(--dir-sec, 1)))
-    rotateZ(calc(var(--rz, 0deg) * (1 - var(--near, 0)) * var(--dir-sec, 1)));
+    rotateY(calc(var(--ry, 0deg) * (1 - var(--settle)) * var(--dir-sec, 1)))
+    rotateZ(calc(var(--rz, 0deg) * (1 - var(--settle)) * var(--dir-sec, 1)));
+  transition: transform 950ms cubic-bezier(0.22, 1, 0.36, 1) 220ms;
 }
 
 .edition-cubism .ed-contact-cards {
@@ -988,20 +1003,28 @@
   /* ── Mobile interstitial transition sections ───────────────────────────── */
   .edition-cubism .ed-interstitial {
     position: relative;
-    min-height: 62svh;
+    min-height: 68svh;
     overflow: hidden;
     background: linear-gradient(160deg, rgba(201, 150, 63, 0.16), rgba(31, 42, 68, 0.08));
     border-top: 1px solid rgba(31, 42, 68, 0.25);
     border-bottom: 1px solid rgba(31, 42, 68, 0.25);
   }
 
-  .edition-cubism .ed-interstitial .ed-scaffold,
-  .edition-cubism .ed-interstitial .ed-diagram-part {
-    height: 100%;
+  /* Interstitial 1: full portrait with the three floating feature crops over it */
+  .edition-cubism .ed-interstitial-base {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: 50% 32%;
+    filter: saturate(0.75) contrast(1.04);
+    clip-path: polygon(0 0, 100% 4%, 96% 96%, 4% 100%);
   }
-
-  .edition-cubism .ed-interstitial .ed-diagram-part {
-    opacity: clamp(0.16, calc(0.18 + var(--near, 0) * 0.3), 0.48);
+  .edition-cubism .ed-interstitial-base::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(214, 195, 161, 0.24);
+    mix-blend-mode: multiply;
   }
 
   .edition-cubism .ed-interstitial-part {
@@ -1023,41 +1046,117 @@
   }
 
   .edition-cubism .ed-interstitial-part--eye {
-    top: 14%; right: 18%; width: 34%; height: 28%;
-    background-position: 34% 34%;
+    top: 12%; right: 18%; width: 34%; height: 24%;
+    background-position: 37% 33%;
     transform: rotate(-11deg);
   }
   .edition-cubism .ed-interstitial-part--ear {
-    top: 34%; left: 10%; width: 28%; height: 36%;
+    top: 33%; left: 10%; width: 28%; height: 36%;
     background-size: 520% auto;
-    background-position: 16% 40%;
+    background-position: 15% 34%;
     transform: rotate(9deg);
   }
   .edition-cubism .ed-interstitial-part--mouth {
-    bottom: 8%; right: 8%; width: 40%; height: 30%;
+    bottom: 8%; right: 8%; width: 40%; height: 28%;
     background-size: 360% auto;
-    background-position: 48% 52%;
+    background-position: 50% 48%;
     transform: rotate(-6deg);
   }
+
+  /* Interstitial 2: overlapping squares, cubes and tesseract on separate planes */
+  .edition-cubism .ed-hypercube {
+    position: absolute;
+    inset: 4% 2%;
+    perspective: 900px;
+    color: var(--ink);
+  }
+  .edition-cubism .ed-hypercube-svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 50%;
+    opacity: 0.78;
+  }
+  .edition-cubism .ed-hypercube-svg--squares {
+    transform: translate3d(-18px, -10px, -60px) rotate(-8deg);
+  }
+  .edition-cubism .ed-hypercube-svg--cubes {
+    transform: translate3d(14px, 8px, 30px) rotate(6deg);
+    color: var(--terra);
+  }
+  .edition-cubism .ed-hypercube-svg--tesseract {
+    transform: translate3d(-6px, 18px, 90px) rotate(-4deg);
+    color: var(--ink);
+  }
+
+  /* Interstitial 3: circle, triangle and line rhombus — full rotations */
+  .edition-cubism .ed-rotating-geo {
+    position: absolute;
+    inset: 6% 4%;
+    color: var(--ink);
+  }
+  .edition-cubism .ed-geo-part {
+    position: absolute;
+    width: 88%;
+    height: 88%;
+    transform-origin: 50% 50%;
+    opacity: 0.85;
+  }
+  .edition-cubism .ed-geo-part--circle { top: 0; left: 0; color: var(--ink); }
+  .edition-cubism .ed-geo-part--triangle { top: 8%; left: 6%; width: 74%; height: 74%; color: var(--terra); }
+  .edition-cubism .ed-geo-part--rhombus { bottom: 0; right: 0; width: 80%; height: 80%; color: var(--teal); }
 
   @keyframes ed-linger-drift {
     0% { transform: translate3d(-6px, 4px, 0) rotate(-1.6deg); }
     100% { transform: translate3d(7px, -5px, 0) rotate(1.8deg); }
   }
+  @keyframes ed-linger-rotate {
+    0% { rotate: -4deg; }
+    100% { rotate: 4deg; }
+  }
+  @keyframes ed-geo-spin-cw {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes ed-geo-spin-ccw {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(-360deg); }
+  }
+  @keyframes ed-geo-spin-half {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(180deg); }
+  }
 
-  .edition-cubism .ed-interstitial.is-lingered .ed-interstitial-part,
-  .edition-cubism .ed-interstitial.is-lingered .ed-diagram-part {
+  .edition-cubism .ed-interstitial.is-lingered .ed-interstitial-part {
     animation: ed-linger-drift 5.5s ease-in-out infinite alternate;
   }
-  .edition-cubism .ed-interstitial.is-lingered .ed-interstitial-part--ear,
-  .edition-cubism .ed-interstitial.is-lingered .ed-diagram-part--axes {
+  .edition-cubism .ed-interstitial.is-lingered .ed-interstitial-part--ear {
     animation-duration: 6.8s;
     animation-direction: alternate-reverse;
   }
-  .edition-cubism .ed-interstitial.is-lingered .ed-interstitial-part--mouth,
-  .edition-cubism .ed-interstitial.is-lingered .ed-diagram-part--nodes {
+  .edition-cubism .ed-interstitial.is-lingered .ed-interstitial-part--mouth {
     animation-duration: 4.6s;
     animation-delay: -1.2s;
+  }
+  .edition-cubism .ed-interstitial.is-lingered .ed-hypercube-svg {
+    animation: ed-linger-rotate 6s ease-in-out infinite alternate;
+  }
+  .edition-cubism .ed-interstitial.is-lingered .ed-hypercube-svg--cubes {
+    animation-duration: 8s;
+    animation-direction: alternate-reverse;
+  }
+  .edition-cubism .ed-interstitial.is-lingered .ed-hypercube-svg--tesseract {
+    animation-duration: 4.5s;
+    animation-delay: -1s;
+  }
+  .edition-cubism .ed-interstitial.is-lingered .ed-geo-part--circle {
+    animation: ed-geo-spin-cw 16s linear infinite;
+  }
+  .edition-cubism .ed-interstitial.is-lingered .ed-geo-part--triangle {
+    animation: ed-geo-spin-ccw 9s linear infinite;
+  }
+  .edition-cubism .ed-interstitial.is-lingered .ed-geo-part--rhombus {
+    animation: ed-geo-spin-half 5s linear infinite alternate;
   }
 }
 

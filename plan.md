@@ -76,6 +76,16 @@
   - *Verification*: desktop + 390×844 screenshots across all sections and interstitials; `npm run typecheck`, `npm run lint`, `npm run build`.
   - *Commit*: `revise(M7): cubism viewport fit, feature crops, self-drawing diagram, split planes and mobile interstitials`
 
+- [x] **M8: Feature-crop accuracy and mobile interstitial differentiation**
+  - [x] M8.1: Mobile interstitial 1 — full portrait backdrop under the three floating crops
+  - [x] M8.2: Mobile interstitial 2 — distinct overlapping squares / cubes / tesseract composition
+  - [x] M8.3: Mobile interstitial 3 — circle, triangle and line rhombus with full independent rotations on linger
+  - [x] M8.4: Desktop Section 2 — recalibrated eye / ear / mouth crops (eye above ear), flying in from distant offsets on scroll
+  - [x] M8.5: Desktop Section 3 — card gutter, icons removed, bottom-left diagonal cut removed
+  - [x] M8.6: Desktop Section 4 — diagram parts rotate on delayed transition, finishing after scroll settles
+  - *Verification*: desktop + 390×844 screenshots; `npm run typecheck`, `npm run lint`, `npm run build`.
+  - *Commit*: `revise(M8): accurate feature crops, distinct mobile interstitials, experience card cleanup and delayed diagram settle`
+
 ## 3. Parallelization Strategy
 
 - `[PARALLEL-CANDIDATE]` M2.1–M2.5 are independent React + CSS modules. Contract shared before launch: `resume` from `src/content/site.ts`, `useSpatialScroll` hook, `icons.tsx`, `img()` helper from `src/versions/shared/assets.ts`, and `.edition-root` wrapper class. No edition may edit shared files or other editions.
