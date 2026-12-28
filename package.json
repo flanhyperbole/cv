@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:pages": "tsc -b && CUBISM_ONLY=1 vite build && mv dist/production.html dist/index.html",
     "typecheck": "tsc -b",
     "lint": "oxlint",
     "preview": "vite preview"

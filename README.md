@@ -63,10 +63,11 @@ Edit `src/content/site.ts` once — all five editions update.
 
 ```bash
 npm install
-npm run dev       # http://localhost:5173
-npm run build     # typecheck + production build into dist/
+npm run dev          # http://localhost:5173 (full five-edition review shell)
+npm run build        # typecheck + review-shell build into dist/
+npm run build:pages  # typecheck + cubism-only build into dist/ (GitHub Pages)
 npm run lint
 npm run typecheck
 ```
 
-`vite.config.ts` uses relative `base: './'` so the build works from any GitHub Pages subpath.
+`.github/workflows/deploy.yml` runs `npm run build:pages`, so GitHub Pages serves only the winning Cubism edition with no review chrome. `vite.config.ts` uses relative `base: './'` so the build works from any GitHub Pages subpath.
